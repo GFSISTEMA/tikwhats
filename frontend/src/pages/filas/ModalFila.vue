@@ -95,13 +95,13 @@ const { handleSubmit, errors, defineField, setValues, resetForm } = useForm({
 const [queue, queueProps] = defineField('queue')
 const [isActive, isActiveProps] = defineField('isActive')
 
-const filaState = reactive({
+const filamain = reactive({
   id: null
 })
 
 const resetarFila = () => {
   resetForm()
-  filaState.id = null
+  filamain.id = null
   setValues({
     queue: '',
     isActive: true
@@ -110,7 +110,7 @@ const resetarFila = () => {
 
 const abrirModal = () => {
   if (props.filaEdicao.id) {
-    filaState.id = props.filaEdicao.id
+    filamain.id = props.filaEdicao.id
     setValues({
       queue: props.filaEdicao.queue,
       isActive: props.filaEdicao.isActive
@@ -131,7 +131,7 @@ const handleFila = handleSubmit(async values => {
   try {
     const filaData = {
       ...values,
-      id: filaState.id
+      id: filamain.id
     }
 
     if (filaData.id) {

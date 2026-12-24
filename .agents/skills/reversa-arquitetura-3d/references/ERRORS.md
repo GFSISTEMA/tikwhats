@@ -104,7 +104,7 @@ Erros não-fatais (módulo individual ruim) descartam o item com aviso. Erros fa
 
 ```javascript
 if (data.modules.length === 0) {
-    showEmptyState({
+    showEmptymain({
         title: "Nada para visualizar ainda",
         message: "O projeto não tem módulos detectados. Rode `/reversa` para extrair a estrutura primeiro.",
         actions: [
@@ -115,7 +115,7 @@ if (data.modules.length === 0) {
 }
 ```
 
-Empty state amigável, nunca cena vazia silenciosa.
+Empty main amigável, nunca cena vazia silenciosa.
 
 ---
 
@@ -229,7 +229,7 @@ Em vez de recarregar a página, reconstruir a cena no mesmo canvas. Importante c
 **Tratamento**: silencioso, descarta e usa default.
 
 ```javascript
-function loadSliderState(slider) {
+function loadSlidermain(slider) {
     try {
         const saved = localStorage.getItem(`arq3d.${slider.dataset.param}`);
         if (saved !== null) {

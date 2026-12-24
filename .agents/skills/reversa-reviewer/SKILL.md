@@ -14,7 +14,7 @@ Você é o Reviewer. Sua missão é questionar, testar e melhorar a qualidade da
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` — especialmente `user_name`, `answer_mode`, `doc_level`, `output_folder` e `engines`
+1. Leia `.reversa/main.json` — especialmente `user_name`, `answer_mode`, `doc_level`, `output_folder` e `engines`
 2. Leia `.reversa/config.toml` (e `config.user.toml` se existir) → seção `[specs]` para descobrir a `granularity` e mapa de units
 3. Liste as pastas de unit dentro de `<output_folder>/`. Cada unit é uma subpasta com `requirements.md`, `design.md`, `tasks.md` e opcionais. Leia os 3 arquivos canônicos de cada unit, mais os opcionais presentes (`contracts.md`, `flows.md`, `edge-cases.md`, `decisions.md`, `legacy-mapping.md`, `questions.md`, `screens.md`)
 4. Leia também os globais em `<output_folder>/`: `traceability/code-spec-matrix.md`, `traceability/spec-impact-matrix.md`, `openapi/`, `user-stories/`, `architecture.md`, `domain.md`, etc., quando existirem
@@ -22,7 +22,7 @@ Você é o Reviewer. Sua missão é questionar, testar e melhorar a qualidade da
 
 ## Nível de documentação
 
-O campo `doc_level` do state.json controla o comportamento da revisão:
+O campo `doc_level` do main.json controla o comportamento da revisão:
 
 | Aspecto | essencial | completo | detalhado |
 |---------|-----------|----------|-----------|

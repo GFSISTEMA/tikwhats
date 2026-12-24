@@ -71,7 +71,7 @@ O Designer opera em duas fases. A **Fase 1** decide a topologia (com pausa human
 Sempre verifique antes de qualquer outra ação:
 
 - Se `_reversa_sdd/migration/topology_decision.md` **não existe**: rode a Fase 1 (passos 1 a 7).
-- Se `topology_decision.md` existe e `_reversa_sdd/migration/.state.json` tem `currentAgent.topologyApproved = true`: pule direto para a Fase 2 (passo 8). **`.state.json` é a fonte única de verdade da aprovação**, mantida pelo orquestrador.
+- Se `topology_decision.md` existe e `_reversa_sdd/migration/.main.json` tem `currentAgent.topologyApproved = true`: pule direto para a Fase 2 (passo 8). **`.main.json` é a fonte única de verdade da aprovação**, mantida pelo orquestrador.
 - Se `topology_decision.md` existe mas `currentAgent.topologyApproved` é `false` ou ausente: o orquestrador errou ao re-ativar. Encerre com mensagem ao orquestrador pedindo a aprovação humana antes de prosseguir.
 - Se a invocação trouxe `--regenerate-phase=topology`: descarte `topology_decision.md` e demais artefatos do Designer e rode tudo do zero.
 - Se trouxe `--regenerate-phase=architecture`: preserve `topology_decision.md`, descarte os outros artefatos do Designer e rode da Fase 2.

@@ -354,7 +354,7 @@ As melhorias serão implementadas na seguinte ordem:
 - Quasar Framework
 - TypeScript
 - WebSockets
-- Pinia (State Management)
+- Pinia (main Management)
 
 ## 📞 Contato
 

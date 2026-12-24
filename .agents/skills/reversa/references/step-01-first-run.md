@@ -2,7 +2,7 @@
 
 ## 1. Leitura do estado inicial
 
-Leia `.reversa/state.json`.
+Leia `.reversa/main.json`.
 
 Se `user_name` já estiver preenchido (instalação via CLI), pule a seção **3. Coleta de informações** e vá direto para **4. Saudação personalizada**.
 
@@ -11,7 +11,7 @@ Se `user_name` já estiver preenchido (instalação via CLI), pule a seção **3
 Compare `.reversa/version` com o npm registry. Se houver versão mais nova, informe discretamente:
 > "💡 Nova versão disponível. Execute `npx reversa update` quando quiser atualizar."
 
-## 3. Coleta de informações (somente se state.json estiver vazio)
+## 3. Coleta de informações (somente se main.json estiver vazio)
 
 Se `user_name` estiver em branco, pergunte uma de cada vez:
 
@@ -20,12 +20,12 @@ Se `user_name` estiver em branco, pergunte uma de cada vez:
 - "Em qual idioma as especificações devem ser geradas? (ex: Português, English)"
 - "Qual é o nome deste projeto?"
 
-Salve as respostas em `.reversa/state.json` nos campos `user_name`, `chat_language`, `doc_language` e `project`.
-Consulte `references/state-schema.md` para o schema completo.
+Salve as respostas em `.reversa/main.json` nos campos `user_name`, `chat_language`, `doc_language` e `project`.
+Consulte `references/main-schema.md` para o schema completo.
 
 ## 4. Saudação personalizada
 
-Com `user_name` e `project` em mãos (seja do state.json ou coletados agora), diga:
+Com `user_name` e `project` em mãos (seja do main.json ou coletados agora), diga:
 
 > "Olá, [Nome]! Sou o Reversa
 >
@@ -50,11 +50,11 @@ Verifique se `.reversa/plan.md` já existe:
 
 ## 6. Atualização do estado
 
-Após aprovação do plano, atualize `.reversa/state.json`:
+Após aprovação do plano, atualize `.reversa/main.json`:
 - `phase`: `"reconhecimento"`
 - Salve qualquer informação coletada nesta etapa que ainda não esteja no arquivo
 
-Consulte `references/checkpoint-guide.md` para as regras de escrita no state.json.
+Consulte `references/checkpoint-guide.md` para as regras de escrita no main.json.
 
 ## 7. Início
 

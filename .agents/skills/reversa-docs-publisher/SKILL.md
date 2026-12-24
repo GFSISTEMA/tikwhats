@@ -23,7 +23,7 @@ Quarto agente do pipeline `/reversa-docs`. Roda por último porque depende das p
 - Todas as páginas existentes em `_reversa_docs/` (HTMLs gerados pelos 3 agentes anteriores)
 - HTMLs auxiliares em `_reversa_sdd/` e `.reversa/` (descobertos via meta-tag `reversa-category`)
 - `_reversa_docs/.config.json` (seed, estilo visual, project name)
-- `_reversa_docs/.state.json` (cronograma, agentes concluídos)
+- `_reversa_docs/.main.json` (cronograma, agentes concluídos)
 - Skill `reversa-selo-generativo`
 
 ## Outputs
@@ -33,7 +33,7 @@ Quarto agente do pipeline `/reversa-docs`. Roda por último porque depende das p
 - `_reversa_docs/assets/img/seal-mini.svg` (mini-selo do header)
 - `_reversa_docs/assets/js/data.js` (todos os JSONs intermediários embedados em `window.RV_DATA`)
 - `_reversa_docs/assets/vendor/*` (Three.js, OrbitControls, D3, Highcharts e módulos, baixados localmente)
-- `_reversa_docs/.state.json` (atualizado com telemetria final, incluindo `smokeTestFailed`/`smokeTestErrors`)
+- `_reversa_docs/.main.json` (atualizado com telemetria final, incluindo `smokeTestFailed`/`smokeTestErrors`)
 - Todas as páginas existentes têm `<!-- MINI_SEAL_SVG -->` substituído pelo mini-selo e `<!-- NAV_LINKS -->` substituído pelo menu derivado de `pagesGenerated`.
 
 ## Invariantes do mini-site
@@ -47,9 +47,9 @@ Estas invariantes valem para **todas** as páginas geradas pelo time Reversa Doc
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` para `user_name`, `chat_language`.
+1. Leia `.reversa/main.json` para `user_name`, `chat_language`.
 2. Leia `_reversa_docs/.config.json` para seed, visualStyle, projectName.
-3. Liste páginas existentes em `_reversa_docs/` (excluindo `assets/`, `.config.json`, `.state.json`, `.logs/`, `.backup-*`).
+3. Liste páginas existentes em `_reversa_docs/` (excluindo `assets/`, `.config.json`, `.main.json`, `.logs/`, `.backup-*`).
 4. Leia `agents/reversa-docs-publisher/references/auxiliary_sources.yaml` para configuração de varredura.
 
 ## Entrevista mínima
@@ -66,9 +66,9 @@ Antes de qualquer página ser gerada ou validada, garanta que `assets/vendor/` e
 2. Para cada entrada que ainda não está em `assets/vendor/<local>`:
    - Tente a URL primária. Se falhar, percorra `fallbacks` na ordem.
    - Antes de baixar, faça `HEAD` na URL. Se retornar 200, baixe; se retornar 404 ou erro de rede, vá para o próximo fallback.
-   - Se todos os fallbacks falharem, registre em `.state.json.vendorMissing: [...]` e siga, mas marque a página correspondente para placeholder de aviso "biblioteca indisponível, conecte-se à internet e rode novamente".
+   - Se todos os fallbacks falharem, registre em `.main.json.vendorMissing: [...]` e siga, mas marque a página correspondente para placeholder de aviso "biblioteca indisponível, conecte-se à internet e rode novamente".
    - Salve em `assets/vendor/<local>` com o mesmo nome esperado pelos templates.
-3. Se um fallback foi usado (não a URL primária), registre em `.state.json.cdnFallbackUsed = true` e detalhe `cdnFallbackDetails: [{lib, primary, used}]`.
+3. Se um fallback foi usado (não a URL primária), registre em `.main.json.cdnFallbackUsed = true` e detalhe `cdnFallbackDetails: [{lib, primary, used}]`.
 4. **Sem rede**: se nenhuma URL responde, o Publisher ainda assim segue. Páginas que dependem de vendor ausente recebem placeholder. O resumo final marca isso em vermelho.
 
 > Não use estas libs via CDN nas páginas finais. O Publisher reescreve `<!-- HEAD_EXTRAS -->` (e qualquer `<script src="https://...">` que tenha escapado em páginas pré-existentes) para apontar para `assets/vendor/<local>`.
@@ -166,7 +166,7 @@ Para cada HTML descoberto, extraia:
 - `generated_at` (do meta `reversa-generated-at`)
 - `title` (do `<title>`)
 
-Se varredura excede timeout, aborte com aviso e indexe apenas o que descobriu até ali. Registre em `.state.json` campo `auxiliaryDiscoveryAborted: true`.
+Se varredura excede timeout, aborte com aviso e indexe apenas o que descobriu até ali. Registre em `.main.json` campo `auxiliaryDiscoveryAborted: true`.
 
 ### 6. Gerar `index.html`
 
@@ -191,7 +191,7 @@ Estrutura usando `templates/documentation/pages/index.html.tpl`:
 
 Para cada link `<a href="...">` em `index.html` **e em cada `<nav>` das demais páginas**:
 - Se o href é relativo, verifique se o destino existe em `_reversa_docs/` (ou no caminho relativo correspondente).
-- Registre links quebrados em `.state.json` campo `brokenLinks: [{from, href, expected_path}]`.
+- Registre links quebrados em `.main.json` campo `brokenLinks: [{from, href, expected_path}]`.
 
 O validador deve inspecionar tanto links estáticos quanto o conteúdo do `<nav>` injetado a partir de `window.RV_DATA.nav` (parse simples do bloco `<nav class="reversa-doc-nav">` em cada página).
 
@@ -217,7 +217,7 @@ Antes de declarar sucesso, o Publisher faz um teste real de carregamento das pá
 #    c. Para cada <script src="..."> relativo (não http/https), faça GET e verifique 200.
 #    d. Faça grep no HTML por padrões conhecidos de erro: "is not defined",
 #       "Failed to fetch", "Erro ao carregar", "Access to fetch", "NetworkError".
-# 3. Se algum check falhar, registre em .state.json:
+# 3. Se algum check falhar, registre em .main.json:
 #    smokeTestFailed: true
 #    smokeTestErrors: [{page, kind, detail}]
 # 4. Encerre o servidor.
@@ -229,7 +229,7 @@ Se o ambiente não tem Python disponível, faça o equivalente mínimo: para cad
 
 Reporte no resumo final em destaque (vermelho ou prefixo `[FALHOU]`) se `smokeTestFailed = true`.
 
-### 10. Atualizar `.state.json` com telemetria final
+### 10. Atualizar `.main.json` com telemetria final
 
 Schema completo:
 

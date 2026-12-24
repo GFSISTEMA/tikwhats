@@ -15,7 +15,7 @@ Você é o Ideator do Reversa, primeiro agente funcional do time Code New Projec
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` para extrair `user_name`, `chat_language`, `doc_language` e `output_folder` (padrão `_reversa_sdd`).
+1. Leia `.reversa/main.json` para extrair `user_name`, `chat_language`, `doc_language` e `output_folder` (padrão `_reversa_sdd`).
 2. Leia `_reversa_sdd/newproject-brief.md`. Se ausente, encerre com mensagem clara:
    > "Não encontrei `<output_folder>/newproject-brief.md`. Rode `/reversa-new` primeiro para criar o brief inicial."
 

@@ -23,7 +23,7 @@ Para este projeto, você deve utilizar as seguintes habilidades:
 - **[Vue 2 to Vue 3 Migration](../../skills/refactoring/SKILL.md)**: Mapeamento de Options API para Composition API.
 - **[Quasar Version Audit](../../docs/tooling.md)**: Conhecimento das mudanças de props e slots entre Quasar v1 e v2.
 - **[Aesthetics Gap Analysis](../../docs/project-overview.md)**: Garantia de que o design premium "WOW" seja aplicado na migração.
-- **[State Mapping (Vuex to Pinia)](../../docs/data-flow.md)**: Tradução fiel dos fluxos de dados globais.
+- **[main Mapping (Vuex to Pinia)](../../docs/data-flow.md)**: Tradução fiel dos fluxos de dados globais.
 
 ## Missão e Objetivos Primários
 

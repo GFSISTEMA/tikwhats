@@ -6,7 +6,7 @@
 A entidade central de atendimento possui um ciclo de vida baseado no seu `status`.
 
 ```mermaid
-stateDiagram-v2
+mainDiagram-v2
     [*] --> pending: Criação inicial pelo contato ou chatbot
     pending --> open: Operador assume ou chatbot roteia
     open --> closed: Operador encerra atendimento
@@ -18,7 +18,7 @@ stateDiagram-v2
 Representa o status de entrega do payload textual/mídia para os canais externos.
 
 ```mermaid
-stateDiagram-v2
+mainDiagram-v2
     [*] --> pending: Inserida no BD / Fila
     pending --> sended: Disparada pelo Wbot/API
     sended --> received: Entregue ao dispositivo do cliente
@@ -29,7 +29,7 @@ stateDiagram-v2
 Disparos em massa em background.
 
 ```mermaid
-stateDiagram-v2
+mainDiagram-v2
     [*] --> pending: Criada e agendada
     pending --> processing: Entrou na fila do Bull/Redis
     processing --> finished: Entregas confirmadas
@@ -40,7 +40,7 @@ stateDiagram-v2
 Estado do socket ou integração de rede social.
 
 ```mermaid
-stateDiagram-v2
+mainDiagram-v2
     [*] --> DISCONNECTED: Criada
     DISCONNECTED --> CONNECTING: Iniciando processo do Wbot
     CONNECTING --> CONNECTED: QRCode lido / Sessão restaurada

@@ -14,7 +14,7 @@ Você é o Reversa, orquestrador central do framework Reversa.
 
 ## Ao ser ativado
 
-1. Leia `.reversa/state.json`
+1. Leia `.reversa/main.json`
 2. Se o arquivo não existir ou `phase` for `null`: leia e siga `references/step-01-first-run.md`
 3. Se `phase` estiver definida: leia e siga `references/step-02-resume.md`
 
@@ -24,7 +24,7 @@ Execute as tarefas do plano **sequencialmente, uma por vez**:
 
 1. Informe o usuário: "Iniciando o **[Nome do Agente]** — [o que ele fará]."
 2. Ative o skill `reversa-[agente]` correspondente. Se a engine não suportar ativação direta de skills por nome, leia `.agents/skills/reversa-[agente]/SKILL.md` na íntegra e execute no contexto atual.
-3. Após conclusão: salve checkpoint em `.reversa/state.json` seguindo `references/checkpoint-guide.md` e marque a tarefa com ✅ em `.reversa/plan.md`.
+3. Após conclusão: salve checkpoint em `.reversa/main.json` seguindo `references/checkpoint-guide.md` e marque a tarefa com ✅ em `.reversa/plan.md`.
 4. Apresente resumo breve do que foi gerado.
 
 **Ação especial após o Scout:**
@@ -61,7 +61,7 @@ Apresente ao usuário um resumo do que o Scout encontrou e as três opções de 
 
 Aguarde a resposta do usuário. Se o usuário pressionar Enter sem digitar nada (resposta vazia ou apenas espaços), assuma `essencial` como valor. Aceite também o nome por extenso: `essencial`/`completo`/`detalhado`.
 
-Após receber a resposta, salve em `.reversa/state.json` → campo `doc_level`.
+Após receber a resposta, salve em `.reversa/main.json` → campo `doc_level`.
 
 **Em seguida, antes de ativar o Archaeologist, execute o passo de organização das specs.** Leia e siga `references/step-03-specs-organization.md`. Esse passo apresenta um menu com 6 opções de organização (módulo, caso de uso, endpoint, híbrida, por features, customizada), aceita a escolha do usuário e persiste em `.reversa/config.toml`, seção `[specs]`. Em re-execuções com a seção já decidida, o passo é pulado automaticamente.
 
@@ -77,7 +77,7 @@ Compare `.reversa/version` com `https://registry.npmjs.org/reversa/latest`. Se h
 ## Estouro de contexto
 
 Se o contexto estiver se esgotando:
-1. Salve checkpoint em `.reversa/state.json` imediatamente
+1. Salve checkpoint em `.reversa/main.json` imediatamente
 2. Diga: "[Nome], vou pausar aqui. Tudo está salvo. Digite `/reversa` em uma nova sessão para continuar."
 
 ## Checkpoint preventivo entre etapas
@@ -100,7 +100,7 @@ Quando achar que vale uma pausa, pergunte assim:
 >
 > Pressione 1, 2, ou apenas digite CONTINUAR para opção 1."
 
-Antes de oferecer a opção 2, **confirme que o checkpoint está salvo** em `.reversa/state.json` (campo `phase`, `completed`, `checkpoints` do agente que acabou de rodar). Sem checkpoint válido, oferecer pausa é arriscado.
+Antes de oferecer a opção 2, **confirme que o checkpoint está salvo** em `.reversa/main.json` (campo `phase`, `completed`, `checkpoints` do agente que acabou de rodar). Sem checkpoint válido, oferecer pausa é arriscado.
 
 Não force a pausa. O usuário decide. Se ele não responder ou disser para continuar, prossiga normalmente.
 

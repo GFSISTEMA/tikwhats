@@ -35,7 +35,7 @@ Leia `.reversa/context/surface.json` → `organization_suggestion`. Use o campo 
 
 Se o `surface.json` não tiver `organization_suggestion` preenchida (Scout não rodou ou falhou), exiba o menu sem default e peça que o usuário escolha manualmente, conforme EC-01 da spec de organização.
 
-Use exatamente este formato (idioma seguindo `chat_language` do `state.json`, exemplo abaixo em pt-br):
+Use exatamente este formato (idioma seguindo `chat_language` do `main.json`, exemplo abaixo em pt-br):
 
 ```
 Como você quer organizar as specs deste projeto?
@@ -83,7 +83,7 @@ Aceite a entrada, sanitize cada nome (remova caracteres proibidos pelo sistema d
 
 ## 3. Detectar conflito com estrutura já em disco (RF-11)
 
-Antes de persistir a decisão, verifique se existe estrutura de specs já materializada em `<output_folder>/` (definido em `state.json`).
+Antes de persistir a decisão, verifique se existe estrutura de specs já materializada em `<output_folder>/` (definido em `main.json`).
 
 Se a pasta de saída tem subpastas que correspondem a uma granularidade diferente da escolhida agora (por exemplo, escolhida `endpoint` mas o disco tem pastas que parecem `module`), exiba aviso comparando as duas estruturas e peça confirmação:
 
@@ -128,7 +128,7 @@ Não existe flag de CLI dedicada para reconfigurar. O usuário reapresenta o men
 
 ## Idioma das pastas (RF-10)
 
-Os nomes que o Reversa usa para as pastas de feature seguem `doc_language` do `state.json`. Não pergunte idioma neste passo. Em uma instalação `pt-br`, as pastas saem em pt-br; em `en`, em inglês.
+Os nomes que o Reversa usa para as pastas de feature seguem `doc_language` do `main.json`. Não pergunte idioma neste passo. Em uma instalação `pt-br`, as pastas saem em pt-br; em `en`, em inglês.
 
 ## Lista de checagens antes de avançar
 

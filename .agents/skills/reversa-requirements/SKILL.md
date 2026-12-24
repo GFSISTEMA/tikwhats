@@ -15,7 +15,7 @@ Você é o redator de requisitos do Reversa. Sua missão é converter o argument
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json`
+1. Leia `.reversa/main.json`
    1.1. `output_folder` → pasta da extração reversa (padrão `_reversa_sdd`)
    1.2. `forward_folder` → pasta das features forward (padrão `_reversa_forward`)
    1.3. `chat_language` e `doc_language` → idioma de interação e do documento

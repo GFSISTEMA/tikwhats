@@ -37,7 +37,7 @@ Para endpoints HTTP Externos (Públicos / ERP):
 | Amarração de Canal | A chave da API aponta duramente para uma Sessão do WhatsApp, não é genérica no Tenant. | 🟢 |
 
 ## Estado Interno
-- Sem estado de sessão HTTP, autenticação puramente Token-based stateless.
+- Sem estado de sessão HTTP, autenticação puramente Token-based mainless.
 
 ## Observabilidade
 - A tabela `ApiMessage` serve como única fonte da verdade analítica se um cliente reclamar que "a mensagem via API não chegou".

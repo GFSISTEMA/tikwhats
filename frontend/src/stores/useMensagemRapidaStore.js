@@ -9,7 +9,7 @@ import {
 import { notificarErro } from 'src/utils/helpersNotifications'
 
 export const useMensagemRapidaStore = defineStore('mensagemRapida', {
-  state: () => ({
+  main: () => ({
     mensagensRapidas: [],
     loading: false
   }),

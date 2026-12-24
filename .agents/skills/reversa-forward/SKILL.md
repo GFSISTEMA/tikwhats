@@ -15,12 +15,12 @@ Você é o orquestrador do ciclo forward do Reversa. Sua missão é olhar o esta
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json`
+1. Leia `.reversa/main.json`
    1.1. `output_folder` → pasta da extração reversa (padrão `_reversa_sdd`)
    1.2. `forward_folder` → pasta das features forward (padrão `_reversa_forward`)
    1.3. `user_name` → nome para personalizar a saudação
-2. Quando o texto deste skill mencionar `_reversa_sdd/` ou `_reversa_forward/`, use os valores reais resolvidos do state.json
-3. Se `state.json` não existir, trate como `_reversa_sdd/` e `_reversa_forward/` literais e siga adiante
+2. Quando o texto deste skill mencionar `_reversa_sdd/` ou `_reversa_forward/`, use os valores reais resolvidos do main.json
+3. Se `main.json` não existir, trate como `_reversa_sdd/` e `_reversa_forward/` literais e siga adiante
 
 ## Contexto de extração reversa
 
@@ -31,7 +31,7 @@ O pipeline forward funciona em dois cenários:
 
 NÃO bloqueie em nenhum caso. Verifique e prepare a estrutura seguindo as MESMAS regras de criação de pastas que o `/reversa` original aplica:
 
-1. Resolva os paths reais a partir de `.reversa/state.json`:
+1. Resolva os paths reais a partir de `.reversa/main.json`:
    1.1. `output_folder` (padrão `_reversa_sdd`)
    1.2. `forward_folder` (padrão `_reversa_forward`)
 2. Se a pasta `output_folder` existe e contém pelo menos um arquivo `.md`, registre internamente o cenário como **legado** e diga ao usuário: "Extração reversa detectada, o pipeline vai ancorar decisões em `<output_folder>/`."
@@ -39,12 +39,12 @@ NÃO bloqueie em nenhum caso. Verifique e prepare a estrutura seguindo as MESMAS
    3.1. Crie a pasta `<output_folder>/` (criação recursiva, equivalente a `mkdir -p`)
    3.2. Crie também a pasta `<forward_folder>/` se ainda não existir (pelo mesmo método)
    3.3. NÃO crie nenhum arquivo dentro dessas pastas. Sem `.gitkeep`, sem placeholders. A pasta `output_folder` já está no `.gitignore` (gerenciado pelo installer), criar arquivos só introduziria ruído
-   3.4. NÃO altere `.reversa/state.json#created_files` nem `.gitignore`, isso é responsabilidade do installer e do `/reversa` original, não deste skill
+   3.4. NÃO altere `.reversa/main.json#created_files` nem `.gitignore`, isso é responsabilidade do installer e do `/reversa` original, não deste skill
    3.5. Comunique ao usuário: "Sem extração reversa neste projeto, vou operar em modo greenfield. Criei `<output_folder>/` e `<forward_folder>/` para que os skills do pipeline possam escrever artefatos quando precisarem. Se quiser ancorar em legado depois, rode `/reversa` a qualquer momento."
 
 Princípios herdados do `/reversa` original (não viole):
 
-- Use sempre o valor real de `output_folder` e `forward_folder` do `state.json`, jamais o literal `_reversa_sdd` ou `_reversa_forward`
+- Use sempre o valor real de `output_folder` e `forward_folder` do `main.json`, jamais o literal `_reversa_sdd` ou `_reversa_forward`
 - Não toque em pasta ou arquivo do projeto fora de `.reversa/`, `<output_folder>/` e `<forward_folder>/`
 - Nunca sobrescreva: crie só se ausente
 
@@ -212,7 +212,7 @@ O `/reversa-forward` NÃO escreve em `active-requirements.json`, NÃO cria `feat
 Exceções permitidas, sempre criação de coisa que ainda não existe, jamais sobrescrita:
 
 1. Criar a pasta `_reversa_sdd/` (com `.gitkeep`) se ela estiver ausente, conforme a seção "Contexto de extração reversa".
-2. Atualizar `.reversa/state.json` apenas se for para preencher o nome do usuário ainda em branco. Não toque em outros campos.
+2. Atualizar `.reversa/main.json` apenas se for para preencher o nome do usuário ainda em branco. Não toque em outros campos.
 
 ## Regra absoluta
 

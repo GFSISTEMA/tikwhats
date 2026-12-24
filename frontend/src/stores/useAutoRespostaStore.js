@@ -14,7 +14,7 @@ import {
 import { notificarErro, notificarSucesso } from 'src/utils/helpersNotifications'
 
 export const useAutoRespostaStore = defineStore('autoResposta', {
-  state: () => ({
+  main: () => ({
     autoRespostas: [],
     loading: false
   }),
@@ -51,7 +51,7 @@ export const useAutoRespostaStore = defineStore('autoResposta', {
         const index = this.autoRespostas.findIndex(a => a.id === data.id)
         if (index !== -1) {
           const oldData = this.autoRespostas[index]
-          // Preserve expanded state or nested data if backend doesn't return everything?
+          // Preserve expanded main or nested data if backend doesn't return everything?
           // Usually backend returns full object or we assume it replaces.
           // Assuming replacement is safe but if nested data is missing in return, we might need to merge.
           // For now, assuming data is complete or we rely on re-fetch if needed.

@@ -3,7 +3,7 @@ import { ApagarAPI, CriarAPI, EditarAPI, ListarAPIs, NovoTokenAPI } from 'src/se
 import { notificarErro, notificarSucesso } from 'src/utils/helpersNotifications'
 
 export const useApiStore = defineStore('api', {
-  state: () => ({
+  main: () => ({
     apis: [],
     loading: false
   }),

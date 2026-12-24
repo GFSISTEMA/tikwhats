@@ -9,7 +9,7 @@
 #
 # Argumentos:
 #   --for requirements   Lista architecture, domain, inventory, principles
-#   --for plan           Lista architecture, c4-context, state-machines, dependencies, code-analysis, principles
+#   --for plan           Lista architecture, c4-context, main-machines, dependencies, code-analysis, principles
 #   --for to-do          Lista architecture, code-analysis
 #   --for audit          Lista architecture, domain
 #   --for coding         Lista architecture, domain, code-analysis (para gerar legacy-impact)
@@ -46,11 +46,11 @@ declare -a wanted
 
 case "$TARGET" in
   requirements) wanted=("architecture.md" "domain.md" "inventory.md") ;;
-  plan)         wanted=("architecture.md" "c4-context.md" "state-machines.md" "dependencies.md" "code-analysis.md") ;;
+  plan)         wanted=("architecture.md" "c4-context.md" "main-machines.md" "dependencies.md" "code-analysis.md") ;;
   to-do|todo)   wanted=("architecture.md" "code-analysis.md") ;;
   audit)        wanted=("architecture.md" "domain.md") ;;
   coding)       wanted=("architecture.md" "domain.md" "code-analysis.md") ;;
-  *)            wanted=("architecture.md" "c4-context.md" "code-analysis.md" "confidence-report.md" "dependencies.md" "domain.md" "inventory.md" "questions.md" "state-machines.md") ;;
+  *)            wanted=("architecture.md" "c4-context.md" "code-analysis.md" "confidence-report.md" "dependencies.md" "domain.md" "inventory.md" "questions.md" "main-machines.md") ;;
 esac
 
 declare -a present

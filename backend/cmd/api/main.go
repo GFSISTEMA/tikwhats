@@ -72,7 +72,7 @@ func main() {
 			"X-Priority",
 			"expires",
 			"traceparent",
-			"tracestate",
+			"tracemain",
 			"sentry-trace",
 			"baggage",
 			"X-Requested-With",

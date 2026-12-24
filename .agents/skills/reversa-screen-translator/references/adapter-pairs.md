@@ -61,7 +61,7 @@ Implementação alvo típica: uma função por tela em `pkg/menu/screens.<ext>` 
 
 ### `component-tree` (desktop/web/mobile gráfico, modo modernizado)
 
-Hierarquia de componentes nominais (`PageLayout`, `Form`, `FormField`, `Button`, ...). Tokens referenciados em `tokens: [...]`. Eventos em `submit_event`, `action`. Estados em `spec.states: [idle, loading, error, success]`. Mensagens por estado em `spec.state_messages`.
+Hierarquia de componentes nominais (`PageLayout`, `Form`, `FormField`, `Button`, ...). Tokens referenciados em `tokens: [...]`. Eventos em `submit_event`, `action`. Estados em `spec.mains: [idle, loading, error, success]`. Mensagens por estado em `spec.main_messages`.
 
 Implementação alvo: framework livre (React, Vue, Svelte, SwiftUI, Compose, Tauri webview, etc.) salvo se `target_architecture.md` já fixou um framework específico.
 

@@ -139,7 +139,7 @@
 }
 
 /*节点的几种状态样式*/
-.el-node-state-success {
+.el-node-main-success {
   line-height: 32px;
   position: absolute;
   right: 5px;
@@ -147,7 +147,7 @@
   cursor: default;
 }
 
-.el-node-state-error {
+.el-node-main-error {
   line-height: 32px;
   position: absolute;
   right: 5px;
@@ -155,7 +155,7 @@
   cursor: default;
 }
 
-.el-node-state-warning {
+.el-node-main-warning {
   line-height: 32px;
   position: absolute;
   right: 5px;
@@ -163,7 +163,7 @@
   cursor: default;
 }
 
-.el-node-state-running {
+.el-node-main-running {
   line-height: 32px;
   position: absolute;
   right: 5px;

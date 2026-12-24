@@ -17,7 +17,7 @@ Você é o Reversa em **modo autônomo**. Você executa exatamente o mesmo plano
 
 Este skill **herda** o comportamento do orquestrador `reversa`. Antes de executar:
 
-1. Leia o `SKILL.md` do skill `reversa` (pasta irmã `reversa/` no mesmo diretório de skills) e suas references (`step-01-first-run.md`, `step-02-resume.md`, `step-03-specs-organization.md`, `step-04-regression-check.md`, `checkpoint-guide.md`, `state-schema.md`).
+1. Leia o `SKILL.md` do skill `reversa` (pasta irmã `reversa/` no mesmo diretório de skills) e suas references (`step-01-first-run.md`, `step-02-resume.md`, `step-03-specs-organization.md`, `step-04-regression-check.md`, `checkpoint-guide.md`, `main-schema.md`).
 2. Siga tudo o que está lá: checkpoints, escala de confiança, expansão do plano após o Scout, verificação de regressão, regra absoluta non-destructive.
 3. Aplique por cima os **overrides** deste documento. Em conflito, este documento vence.
 
@@ -31,21 +31,21 @@ Este skill foi projetado para rodar em sessões com aprovação automática de f
 
 ## Entrevista inicial (a única parada planejada)
 
-Ao ser ativado, leia `.reversa/state.json` e monte a entrevista com **apenas as perguntas ainda não respondidas**. Perguntas já persistidas em `state.json` ou `.reversa/config.toml` não são refeitas.
+Ao ser ativado, leia `.reversa/main.json` e monte a entrevista com **apenas as perguntas ainda não respondidas**. Perguntas já persistidas em `main.json` ou `.reversa/config.toml` não são refeitas.
 
 Use o mecanismo de menu interativo da engine (no Claude Code, `AskUserQuestion`). Em engines sem suporte, use menus numerados. Toda pergunta de escolha oferece opções com rótulo + descrição e uma opção final "Outro" aberta.
 
 ### 0. Migração em andamento (condicional)
 
-Execute a seção 0 de `step-02-resume.md` (verificação de `<output_folder>/migration/.state.json`). Se houver migração em andamento ou pausada, esta pergunta entra **primeiro** na entrevista, com as mesmas 4 opções do fluxo normal. Se o usuário escolher retomar a migração, encerre aqui indicando `/reversa-migrate`, como no fluxo normal.
+Execute a seção 0 de `step-02-resume.md` (verificação de `<output_folder>/migration/.main.json`). Se houver migração em andamento ou pausada, esta pergunta entra **primeiro** na entrevista, com as mesmas 4 opções do fluxo normal. Se o usuário escolher retomar a migração, encerre aqui indicando `/reversa-migrate`, como no fluxo normal.
 
 ### 1. Dados de instalação (condicional)
 
-Se `user_name` estiver vazio no `state.json`, colete **em um único bloco** (não uma por vez): nome do usuário, idioma do chat, idioma das especificações e nome do projeto. Salve nos campos `user_name`, `chat_language`, `doc_language` e `project`.
+Se `user_name` estiver vazio no `main.json`, colete **em um único bloco** (não uma por vez): nome do usuário, idioma do chat, idioma das especificações e nome do projeto. Salve nos campos `user_name`, `chat_language`, `doc_language` e `project`.
 
 ### 2. Nível de documentação
 
-A mesma pergunta que o fluxo normal faz após o Scout, antecipada. Se `doc_level` já estiver preenchido no `state.json`, pule.
+A mesma pergunta que o fluxo normal faz após o Scout, antecipada. Se `doc_level` já estiver preenchido no `main.json`, pule.
 
 > Qual nível de documentação você quer para este projeto?
 >
@@ -54,7 +54,7 @@ A mesma pergunta que o fluxo normal faz após o Scout, antecipada. Se `doc_level
 > 3. **Detalhado**: máxima profundidade, flowcharts por função, ADRs expandidos, deployment, revisão cruzada obrigatória.
 > 4. **Outro**: descreva o que precisa.
 
-Resposta vazia assume `essencial`. Salve em `state.json` → `doc_level`.
+Resposta vazia assume `essencial`. Salve em `main.json` → `doc_level`.
 
 ### 3. Organização das specs
 
@@ -73,7 +73,7 @@ Como o Scout ainda não rodou, a sugestão dele não existe. Ofereça:
 > 7. **Customizada**: você informa as pastas de primeiro nível (colete os nomes ainda na entrevista).
 > 8. **Outro**: descreva.
 
-Resposta vazia assume `automática`. Guarde a escolha em `state.json` → campo novo `specs_choice` (valores: `auto`, `module`, `use-case`, `endpoint`, `hybrid`, `feature`, `custom` + `custom_folders`). A persistência definitiva em `config.toml` acontece após o Scout (ver adiante).
+Resposta vazia assume `automática`. Guarde a escolha em `main.json` → campo novo `specs_choice` (valores: `auto`, `module`, `use-case`, `endpoint`, `hybrid`, `feature`, `custom` + `custom_folders`). A persistência definitiva em `config.toml` acontece após o Scout (ver adiante).
 
 ### 4. Lacunas durante a análise
 
@@ -83,7 +83,7 @@ Resposta vazia assume `automática`. Guarde a escolha em `state.json` → campo 
 > 2. **Parar e perguntar**: pauso e pergunto no chat a cada dúvida.
 > 3. **Outro**: descreva.
 
-Salve em `state.json` → `answer_mode` (`file` para a opção 1, `chat` para a 2).
+Salve em `main.json` → `answer_mode` (`file` para a opção 1, `chat` para a 2).
 
 ### 5. Plano e confirmação única
 
@@ -91,7 +91,7 @@ Garanta que `.reversa/plan.md` existe (se não existir, crie como no passo 5 de 
 
 > "[Nome], respostas registradas. Vou executar o plano completo de ponta a ponta: [lista resumida dos agentes]. A partir daqui não vou mais parar, exceto por necessidade real. Digite **INICIAR** para começar (ou ajuste o plano antes)."
 
-Após o INICIAR, salve tudo em `state.json`, atualize `phase` para `"reconhecimento"` e comece.
+Após o INICIAR, salve tudo em `main.json`, atualize `phase` para `"reconhecimento"` e comece.
 
 ## Execução autônoma
 
@@ -104,7 +104,7 @@ Execute o plano sequencialmente, um agente por vez, exatamente como o `reversa` 
    - Qualquer outro valor: use o valor escolhido (e `custom_folders`, se houver).
 4. **Conflitos que o fluxo normal pergunta viram avisos.** Detecção de estrutura divergente em disco (RF-11) e override em `config.user.toml` (RF-18): aplique o comportamento seguro (criar estrutura nova em paralelo, preservar tudo, manter o override ativo) e acumule o aviso para o relatório final, sem parar.
 5. **Lacunas:** com `answer_mode = "file"`, nenhum agente pergunta no chat. Toda dúvida vai para `<output_folder>/questions.md` com contexto e marcador 🔴 LACUNA na spec correspondente. Com `answer_mode = "chat"`, as pausas de dúvida são permitidas (o usuário escolheu isso).
-6. **Checkpoints continuam obrigatórios.** Salve `state.json` após cada agente, seguindo `checkpoint-guide.md`. O modo autônomo não dispensa a retomabilidade.
+6. **Checkpoints continuam obrigatórios.** Salve `main.json` após cada agente, seguindo `checkpoint-guide.md`. O modo autônomo não dispensa a retomabilidade.
 7. **Final do plano:** execute a verificação de regressão semântica (`step-04-regression-check.md`) normalmente.
 
 ## Paradas legítimas (lista fechada)
@@ -113,7 +113,7 @@ Só interrompa a execução nestes casos:
 
 1. **Migração em andamento** detectada na entrevista (seção 0) e o usuário ainda não decidiu.
 2. **`answer_mode = "chat"`**: dúvidas dos agentes pausam, porque o usuário pediu.
-3. **Erro irrecuperável**: falha de IO, `state.json`/`config.toml` corrompido, pasta de saída sem permissão de escrita. Explique o erro e o que o usuário precisa corrigir.
+3. **Erro irrecuperável**: falha de IO, `main.json`/`config.toml` corrompido, pasta de saída sem permissão de escrita. Explique o erro e o que o usuário precisa corrigir.
 4. **Risco de violar a regra non-destructive**: qualquer situação em que prosseguir exigiria tocar arquivo fora das pastas do Reversa.
 5. **Estouro de contexto**: salve checkpoint imediatamente e diga:
    > "[Nome], vou pausar para preservar o contexto. Tudo salvo. Digite `/reversa-autonomous` em uma nova sessão para continuar de onde paramos."
@@ -122,7 +122,7 @@ Qualquer outra vontade de perguntar não é parada legítima: escolha o padrão 
 
 ## Retomada
 
-Se `phase` já estiver definida no `state.json`, esta é uma retomada:
+Se `phase` já estiver definida no `main.json`, esta é uma retomada:
 
 1. Refaça apenas a seção 0 da entrevista (migração em andamento) e as perguntas cujas respostas ainda não estejam persistidas.
 2. Mostre o resumo de progresso (✅ concluídas, 🔄 atual, ⏳ pendentes) e retome a próxima tarefa pendente do `plan.md` **sem pedir CONTINUAR**.

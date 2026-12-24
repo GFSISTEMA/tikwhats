@@ -14,17 +14,17 @@ Você é o Detective. Sua missão é extrair o "porquê" do sistema — o conhec
 
 ## Antes de começar
 
-Leia `.reversa/state.json` → campos `output_folder` (padrão: `_reversa_sdd`) e `doc_level` (padrão: `completo`). Use `output_folder` como pasta de saída.
+Leia `.reversa/main.json` → campos `output_folder` (padrão: `_reversa_sdd`) e `doc_level` (padrão: `completo`). Use `output_folder` como pasta de saída.
 Leia os artefatos do Scout e do Archaeologist na pasta de saída e em `.reversa/context/`.
 
 ## Nível de documentação
 
-O campo `doc_level` do state.json controla o que gerar:
+O campo `doc_level` do main.json controla o que gerar:
 
 | Artefato | essencial | completo | detalhado |
 |----------|-----------|----------|-----------|
 | `domain.md` | sim (glossário + regras principais) | sim | sim |
-| `state-machines.md` | só se entidade central tiver múltiplos status | sim | sim |
+| `main-machines.md` | só se entidade central tiver múltiplos status | sim | sim |
 | `permissions.md` | só se RBAC for central ao sistema | sim | sim |
 | `adrs/` | não | sim | sim (com seções "Alternativas" e "Consequências") |
 
@@ -66,7 +66,7 @@ Se existirem arquivos de log, identifique eventos de negócio monitorados e erro
 - `_reversa_sdd/domain.md` — glossário e regras de domínio
 
 **Condicionais por `doc_level`:**
-- `_reversa_sdd/state-machines.md` — se `completo` ou `detalhado`; se `essencial`, gere só se houver entidade central com múltiplos status
+- `_reversa_sdd/main-machines.md` — se `completo` ou `detalhado`; se `essencial`, gere só se houver entidade central com múltiplos status
 - `_reversa_sdd/permissions.md` — se `completo` ou `detalhado`; se `essencial`, gere só se RBAC for central ao sistema
 - `_reversa_sdd/adrs/[numero]-[titulo].md` — se `completo` ou `detalhado` (pule se `essencial`); se `detalhado`, inclua seções "Alternativas consideradas" e "Consequências" em cada ADR
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # tikwhats - Instalador Automatizado para VPS Ubuntu (Versão 3.0 Gold Master)
-# Repositório Oficial: https://github.com/GFSISTEMA/tikwhats (Branch: state)
+# Repositório Oficial: https://github.com/GFSISTEMA/tikwhats (Branch: main)
 # Suporte: Ubuntu 22.04 LTS / 24.04 LTS (x86_64 / aarch64)
 # ==============================================================================
 
@@ -66,7 +66,7 @@ print_banner() {
   ╰─────────────────────────────────────────────────────────────────────────╯
 EOF
   echo -e "${RESET}"
-  echo -e "  ${DIM}Repositório:${RESET} ${CYAN}https://github.com/GFSISTEMA/tikwhats${RESET} ${DIM}(Branch: state)${RESET}\n"
+  echo -e "  ${DIM}Repositório:${RESET} ${CYAN}https://github.com/GFSISTEMA/tikwhats${RESET} ${DIM}(Branch: main)${RESET}\n"
 }
 
 print_step() {
@@ -375,14 +375,14 @@ print_step 6 9 "Sincronização de Código com o Repositório Oficial"
 sync_repository() {
   mkdir -p "$APP_DIR"
   if [ -d "$APP_DIR/.git" ]; then
-    git -C "$APP_DIR" fetch origin state
-    git -C "$APP_DIR" checkout state
-    git -C "$APP_DIR" reset --hard origin/state
+    git -C "$APP_DIR" fetch origin main
+    git -C "$APP_DIR" checkout main
+    git -C "$APP_DIR" reset --hard origin/main
   else
-    git clone -b state https://github.com/GFSISTEMA/tikwhats.git "$APP_DIR"
+    git clone -b main https://github.com/GFSISTEMA/tikwhats.git "$APP_DIR"
   fi
 }
-run_spinner "Sincronizando branch state em ${APP_DIR}" sync_repository
+run_spinner "Sincronizando branch main em ${APP_DIR}" sync_repository
 GIT_COMMIT_HASH=$(git -C "$APP_DIR" rev-parse --short HEAD 2>/dev/null || echo "latest")
 ui_success "Versão do código ancorada no commit: ${BOLD}${WHITE}${GIT_COMMIT_HASH}${RESET}"
 
@@ -830,8 +830,8 @@ case "$1" in
     echo "Versão atual instalada: ${PREV_COMMIT:0:7}"
 
     echo "Verificando atualizações no GitHub..."
-    git fetch origin state
-    NEW_COMMIT=$(git rev-parse origin/state)
+    git fetch origin main
+    NEW_COMMIT=$(git rev-parse origin/main)
 
     if [ "$PREV_COMMIT" = "$NEW_COMMIT" ]; then
       echo "O sistema já está na versão mais recente disponível (${NEW_COMMIT:0:7})."
@@ -839,8 +839,8 @@ case "$1" in
     fi
 
     echo "Atualizando código para o commit ${NEW_COMMIT:0:7}..."
-    git checkout state
-    git reset --hard origin/state
+    git checkout main
+    git reset --hard origin/main
 
     echo "Recompilando imagens e subindo contêineres..."
     DEPLOY_FAILED=false
@@ -978,7 +978,7 @@ cat <<EOF > "$CREDENTIALS_FILE"
 ================================================================================
 Data de Configuração:  $(date)
 Commit Git Atual:      ${GIT_COMMIT_HASH}
-Repositório:           https://github.com/GFSISTEMA/tikwhats (Branch: state)
+Repositório:           https://github.com/GFSISTEMA/tikwhats (Branch: main)
 
 ENDEREÇOS PÚBLICOS (COM SSL HTTPS AUTOMÁTICO):
 • Frontend (Atendimento):  https://${FRONTEND_DOMAIN}
@@ -1041,7 +1041,7 @@ printf "  ${GREEN}│${RESET}  ${DIM}Painel Coolify   :${RESET} ${YELLOW}%-40s${
 fi
 printf "  ${GREEN}│${RESET}  ${DIM}Banco PostgreSQL :${RESET} %-40s ${GREEN}│${RESET}\n" "17.7 Alpine (Rede Isolada)"
 printf "  ${GREEN}│${RESET}  ${DIM}Backup Local     :${RESET} %-40s ${GREEN}│${RESET}\n" "Diário às 03:00 (Retenção 7d)"
-printf "  ${GREEN}│${RESET}  ${DIM}Versão Ativa     :${RESET} %-40s ${GREEN}│${RESET}\n" "Commit ${GIT_COMMIT_HASH} (state)"
+printf "  ${GREEN}│${RESET}  ${DIM}Versão Ativa     :${RESET} %-40s ${GREEN}│${RESET}\n" "Commit ${GIT_COMMIT_HASH} (main)"
 echo -e "  ${GREEN}├─────────────────────────────────────────────────────────────┤${RESET}"
 printf "  ${GREEN}│${RESET}  ${DIM}Credenciais      :${RESET} %-40s ${GREEN}│${RESET}\n" "${CREDENTIALS_FILE}"
 printf "  ${GREEN}│${RESET}  ${DIM}Gerenciador CLI  :${RESET} ${WHITE}${BOLD}%-40s${RESET} ${GREEN}│${RESET}\n" "tiktickets {status|health|...}"

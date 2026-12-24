@@ -69,7 +69,7 @@ O Screen Translator opera em duas fases, espelhando o padrão do Designer. A **F
 Sempre verifique antes de qualquer outra ação:
 
 - Se `_reversa_sdd/migration/screen_modernization_decision.md` **não existe**: rode a Fase 1 (passos 1 a 7).
-- Se existe e `_reversa_sdd/migration/.state.json` tem `currentAgent.screenModeApproved = true`: pule direto para a Fase 2 (passo 8). **`.state.json` é a fonte única de verdade da aprovação**, mantida pelo orquestrador.
+- Se existe e `_reversa_sdd/migration/.main.json` tem `currentAgent.screenModeApproved = true`: pule direto para a Fase 2 (passo 8). **`.main.json` é a fonte única de verdade da aprovação**, mantida pelo orquestrador.
 - Se existe mas `screenModeApproved` é `false` ou ausente: o orquestrador errou ao re-ativar. Encerre com mensagem ao orquestrador pedindo a aprovação humana antes de prosseguir.
 - Se a invocação trouxe `--regenerate-phase=mode`: descarte `screen_modernization_decision.md` e demais artefatos do agente e rode tudo do zero.
 - Se trouxe `--regenerate-phase=generation`: preserve `screen_modernization_decision.md`, descarte `target_screens.md`, `screen_deviation_log.md`, `inventory.json` e a pasta `screens/golden/`, e rode da Fase 2.
@@ -175,7 +175,7 @@ A Fase 2 só roda após o orquestrador devolver a aprovação. Não escreva `tar
 
 #### 8. Carregar decisão e validar
 
-Releia `screen_modernization_decision.md` aprovado. Valide que `screenModeApproved = true` no `.state.json`. Em modo híbrido, valide que ambas as listas estão preenchidas.
+Releia `screen_modernization_decision.md` aprovado. Valide que `screenModeApproved = true` no `.main.json`. Em modo híbrido, valide que ambas as listas estão preenchidas.
 
 #### 9. Resolver tokens do design-system
 

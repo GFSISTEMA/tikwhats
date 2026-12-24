@@ -193,11 +193,11 @@ const getMediaUrl = media => {
 }
 
 const mensagemCriada = mensagem => {
-  // Store updates automatically, no local state management needed.
+  // Store updates automatically, no local main management needed.
 }
 
 const mensagemEditada = mensagem => {
-  // Store updates automatically, no local state management needed.
+  // Store updates automatically, no local main management needed.
 }
 
 const editarMensagem = mensagem => {

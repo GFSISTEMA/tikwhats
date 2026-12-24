@@ -32,7 +32,7 @@ class NativeSocketIOEmulator {
   }
 
   connect() {
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) return
+    if (this.ws && this.ws.readymain === WebSocket.OPEN) return
 
     // Se já calculou a URL base antes, reutiliza
     if (!this.wsBaseUrl) {
@@ -126,7 +126,7 @@ class NativeSocketIOEmulator {
   }
 
   emit(event, payload) {
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+    if (this.ws && this.ws.readymain === WebSocket.OPEN) {
       // Formato esperado pelo WsMessage no Go
       const msg = JSON.stringify({ type: event, payload })
       this.ws.send(msg)

@@ -724,7 +724,7 @@ const addNode = (evt, nodeMenu) => {
     id,
     left: `${left}px`,
     top: `${top}px`,
-    state: 'success'
+    main: 'success'
   }
 
   data.nodeList.push(newNode)
@@ -775,7 +775,7 @@ const addNodeFromButton = type => {
     type: 'node',
     left: '100px',
     top: '100px',
-    state: 'success',
+    main: 'success',
     interactions: [],
     conditions: [],
     actions: []

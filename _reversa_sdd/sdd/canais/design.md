@@ -32,7 +32,7 @@ Para endpoints HTTP:
 
 | Decisão | Evidência no código | Confiança |
 |---------|---------------------|-----------|
-| Acoplamento State-Machine no Banco | Campo `status` (ENUM) na model `Whatsapp` controla a view | 🟢 |
+| Acoplamento main-Machine no Banco | Campo `status` (ENUM) na model `Whatsapp` controla a view | 🟢 |
 | Mensagens Padrão Integradas | Propriedades da classe (greetingMessage, farewellMessage) | 🟢 |
 
 ## Estado Interno
@@ -43,4 +43,4 @@ Para endpoints HTTP:
 - Emissão contínua de status via websocket. Console.logs intensos da biblioteca do bot.
 
 ## Riscos e Lacunas
-- 🔴 É estritamente stateful. Se o Node quebrar, as pastas de cache do WhatsApp devem estar num volume persistente ou as conexões cairão.
+- 🔴 É estritamente mainful. Se o Node quebrar, as pastas de cache do WhatsApp devem estar num volume persistente ou as conexões cairão.

@@ -32,7 +32,7 @@ Para endpoints HTTP:
 | Cálculo de Tempo no Banco vs Node | Métricas de TMA são frequentemente resolvidas subtraindo datas (`closedAt` - `startedAttendanceAt`) diretamente via `sequelize.fn` ou pós-processadas no Node com biblioteca `date-fns`. | 🟢 |
 
 ## Estado Interno
-- Stateless. Totalmente derivado do dado estático já persistido pelos módulos de Tickets.
+- mainless. Totalmente derivado do dado estático já persistido pelos módulos de Tickets.
 
 ## Observabilidade
 - A lentidão dessas rotas (ex: requisições demorando > 2s) costuma ser o primeiro indicador de que faltam índices na tabela de `Tickets` ou que o Tenant atingiu um volume que demanda Data Warehouse (ClickHouse, BigQuery).

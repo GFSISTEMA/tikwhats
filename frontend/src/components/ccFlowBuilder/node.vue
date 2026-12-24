@@ -91,20 +91,20 @@
     </div>
     <div class="ef-node-right-ico">
       <i
-        class="el-icon-circle-check el-node-state-success"
-        v-show="node.state === 'success'"
+        class="el-icon-circle-check el-node-main-success"
+        v-show="node.main === 'success'"
       ></i>
       <i
-        class="el-icon-circle-close el-node-state-error"
-        v-show="node.state === 'error'"
+        class="el-icon-circle-close el-node-main-error"
+        v-show="node.main === 'error'"
       ></i>
       <i
-        class="el-icon-warning-outline el-node-state-warning"
-        v-show="node.state === 'warning'"
+        class="el-icon-warning-outline el-node-main-warning"
+        v-show="node.main === 'warning'"
       ></i>
       <i
-        class="el-icon-loading el-node-state-running"
-        v-show="node.state === 'running'"
+        class="el-icon-loading el-node-main-running"
+        v-show="node.main === 'running'"
       ></i>
     </div>
   </div>

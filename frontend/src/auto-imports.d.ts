@@ -27,8 +27,8 @@ declare global {
   const controlledRef: typeof import('@vueuse/core').controlledRef
   const createApp: typeof import('vue').createApp
   const createEventHook: typeof import('@vueuse/core').createEventHook
-  const createGlobalState: typeof import('@vueuse/core').createGlobalState
-  const createInjectionState: typeof import('@vueuse/core').createInjectionState
+  const createGlobalmain: typeof import('@vueuse/core').createGlobalmain
+  const createInjectionmain: typeof import('@vueuse/core').createInjectionmain
   const createPinia: typeof import('pinia').createPinia
   const createReactiveFn: typeof import('@vueuse/core').createReactiveFn
   const createRef: typeof import('@vueuse/core').createRef
@@ -63,9 +63,9 @@ declare global {
   const makeDestructurable: typeof import('@vueuse/core').makeDestructurable
   const mapActions: typeof import('pinia').mapActions
   const mapGetters: typeof import('pinia').mapGetters
-  const mapState: typeof import('pinia').mapState
+  const mapmain: typeof import('pinia').mapmain
   const mapStores: typeof import('pinia').mapStores
-  const mapWritableState: typeof import('pinia').mapWritableState
+  const mapWritablemain: typeof import('pinia').mapWritablemain
   const markRaw: typeof import('vue').markRaw
   const nextTick: typeof import('vue').nextTick
   const number: typeof import('yup').number
@@ -155,7 +155,7 @@ declare global {
   const useArraySome: typeof import('@vueuse/core').useArraySome
   const useArrayUnique: typeof import('@vueuse/core').useArrayUnique
   const useAsyncQueue: typeof import('@vueuse/core').useAsyncQueue
-  const useAsyncState: typeof import('@vueuse/core').useAsyncState
+  const useAsyncmain: typeof import('@vueuse/core').useAsyncmain
   const useAttrs: typeof import('vue').useAttrs
   const useAudio: typeof import('./composables/useAudio.js').useAudio
   const useAudioRecorder: typeof import('./composables/useAudioRecorder.js').useAudioRecorder
@@ -400,8 +400,8 @@ declare module 'vue' {
     readonly controlledRef: UnwrapRef<typeof import('@vueuse/core')['controlledRef']>
     readonly createApp: UnwrapRef<typeof import('vue')['createApp']>
     readonly createEventHook: UnwrapRef<typeof import('@vueuse/core')['createEventHook']>
-    readonly createGlobalState: UnwrapRef<typeof import('@vueuse/core')['createGlobalState']>
-    readonly createInjectionState: UnwrapRef<typeof import('@vueuse/core')['createInjectionState']>
+    readonly createGlobalmain: UnwrapRef<typeof import('@vueuse/core')['createGlobalmain']>
+    readonly createInjectionmain: UnwrapRef<typeof import('@vueuse/core')['createInjectionmain']>
     readonly createPinia: UnwrapRef<typeof import('pinia')['createPinia']>
     readonly createReactiveFn: UnwrapRef<typeof import('@vueuse/core')['createReactiveFn']>
     readonly createRef: UnwrapRef<typeof import('@vueuse/core')['createRef']>
@@ -436,9 +436,9 @@ declare module 'vue' {
     readonly makeDestructurable: UnwrapRef<typeof import('@vueuse/core')['makeDestructurable']>
     readonly mapActions: UnwrapRef<typeof import('pinia')['mapActions']>
     readonly mapGetters: UnwrapRef<typeof import('pinia')['mapGetters']>
-    readonly mapState: UnwrapRef<typeof import('pinia')['mapState']>
+    readonly mapmain: UnwrapRef<typeof import('pinia')['mapmain']>
     readonly mapStores: UnwrapRef<typeof import('pinia')['mapStores']>
-    readonly mapWritableState: UnwrapRef<typeof import('pinia')['mapWritableState']>
+    readonly mapWritablemain: UnwrapRef<typeof import('pinia')['mapWritablemain']>
     readonly markRaw: UnwrapRef<typeof import('vue')['markRaw']>
     readonly nextTick: UnwrapRef<typeof import('vue')['nextTick']>
     readonly number: UnwrapRef<typeof import('yup')['number']>
@@ -528,7 +528,7 @@ declare module 'vue' {
     readonly useArraySome: UnwrapRef<typeof import('@vueuse/core')['useArraySome']>
     readonly useArrayUnique: UnwrapRef<typeof import('@vueuse/core')['useArrayUnique']>
     readonly useAsyncQueue: UnwrapRef<typeof import('@vueuse/core')['useAsyncQueue']>
-    readonly useAsyncState: UnwrapRef<typeof import('@vueuse/core')['useAsyncState']>
+    readonly useAsyncmain: UnwrapRef<typeof import('@vueuse/core')['useAsyncmain']>
     readonly useAttrs: UnwrapRef<typeof import('vue')['useAttrs']>
     readonly useAudio: UnwrapRef<typeof import('./composables/useAudio.js')['useAudio']>
     readonly useAudioRecorder: UnwrapRef<typeof import('./composables/useAudioRecorder.js')['useAudioRecorder']>

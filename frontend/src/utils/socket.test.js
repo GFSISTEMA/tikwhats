@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 vi.stubGlobal('WebSocket', class MockWebSocket {
   constructor(url) {
     this.url = url
-    this.readyState = 1 // OPEN
+    this.readymain = 1 // OPEN
   }
   send(data) {}
   close() {}

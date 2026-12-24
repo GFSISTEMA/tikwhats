@@ -49,7 +49,7 @@ No modo guiado você nunca executa um agente automaticamente sem CONTINUAR do us
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json`. Se não existir, crie com defaults:
+1. Leia `.reversa/main.json`. Se não existir, crie com defaults:
    ```json
    {
      "user_name": "",
@@ -60,12 +60,12 @@ No modo guiado você nunca executa um agente automaticamente sem CONTINUAR do us
    }
    ```
    Se faltar `user_name`, peça antes de prosseguir (mesmo padrão de `/reversa`). Exceção: no modo expresso, essa coleta acontece no bloco 1 da entrevista única, não pergunte duas vezes.
-2. Resolva `output_folder` a partir de `state.json` (padrão `_reversa_sdd`). Quando o texto deste SKILL.md menciona `_reversa_sdd/`, use o valor real.
+2. Resolva `output_folder` a partir de `main.json` (padrão `_reversa_sdd`). Quando o texto deste SKILL.md menciona `_reversa_sdd/`, use o valor real.
 3. Garanta que `_reversa_sdd/` existe (criação recursiva, sem `.gitkeep`). Mesmo padrão do `/reversa-forward`.
 
 ## Detecção de re-execução
 
-Antes de pedir brief novo, verifique se há pipeline em andamento. Leia `state.json#newproject_progress`:
+Antes de pedir brief novo, verifique se há pipeline em andamento. Leia `main.json#newproject_progress`:
 
 1. Se ausente ou `stage == "done"`, siga adiante para escolha do modo e coleta de brief.
 2. Se `stage` for um valor do pipeline (`ideator`, `researcher`, `drafter`, `spec-sdd`, `forward-requirements`, `forward-plan`, `forward-todo`, `forward-coding`), apresente menu:
@@ -104,7 +104,7 @@ Respeite o `mode` salvo em `newproject_progress`. Em modo guiado, informe ao usu
 
 Pergunte explicitamente: "Vou sobrescrever `ideation.md`, `personas.md`, `prd.md` e qualquer arquivo em `sdd/`. Confirma? (sim/não)". Sem `sim` explícito, abortar.
 
-Se confirmado, zere `newproject_progress` em `state.json` e siga para coleta de brief.
+Se confirmado, zere `newproject_progress` em `main.json` e siga para coleta de brief.
 
 ### Opção 3: Re-executar a partir de agente específico
 
@@ -170,7 +170,7 @@ Gerado por /reversa-new em <ISO 8601>
 
 Escrita atômica (tempfile mais rename), UTF-8 sem BOM.
 
-Atualize `state.json#newproject_progress`:
+Atualize `main.json#newproject_progress`:
 
 ```json
 {
@@ -193,7 +193,7 @@ Para cada agente do pipeline:
 
 1. Diga ao usuário: "Iniciando o **<nome do agente>**, ele vai <o que faz>."
 2. Ative o skill correspondente. Se a engine não suportar ativação direta por nome, leia o `SKILL.md` do agente e execute no contexto atual.
-3. Após o agente concluir e o usuário ter respondido CONTINUAR, atualize `state.json#newproject_progress`:
+3. Após o agente concluir e o usuário ter respondido CONTINUAR, atualize `main.json#newproject_progress`:
    - `stage` para o nome do próximo agente
    - Adicione o agente recém-concluído a `completed_stages`
    - Atualize `last_checkpoint_at`
@@ -201,7 +201,7 @@ Para cada agente do pipeline:
 
 A sequência é fixa:
 
-| Ordem | Agente | Output | Próximo stage no state |
+| Ordem | Agente | Output | Próximo stage no main |
 |---|---|---|---|
 | 1 | reversa-ideator | `_reversa_sdd/ideation.md` | `researcher` |
 | 2 | reversa-researcher | `_reversa_sdd/personas.md` | `drafter` |
@@ -232,7 +232,7 @@ O modo expresso executa os mesmos agentes do modo guiado e, ao final das specs, 
 
 ### Entrevista única
 
-Monte a entrevista com apenas as perguntas ainda não respondidas (o que já está persistido em `state.json` não é refeito). Use o mecanismo de menu interativo da engine; em engines sem suporte, menus numerados. Blocos, nesta ordem:
+Monte a entrevista com apenas as perguntas ainda não respondidas (o que já está persistido em `main.json` não é refeito). Use o mecanismo de menu interativo da engine; em engines sem suporte, menus numerados. Blocos, nesta ordem:
 
 1. **Dados de instalação (condicional):** se `user_name` estiver vazio, colete em um único bloco: nome do usuário, idioma do chat, idioma dos documentos e nome do projeto.
 2. **Brief (condicional):** se não veio como argumento, pergunte: "O que você quer construir? Descreva em uma frase ou parágrafo curto." Salve em `newproject-brief.md` como no fluxo normal.
@@ -247,12 +247,12 @@ Monte a entrevista com apenas as perguntas ainda não respondidas (o que já est
    > 2. **Parar e perguntar**: pauso e pergunto no chat a cada dúvida.
    > 3. **Outro**: descreva.
 
-   Salve em `state.json` → `answer_mode` (`file` para a opção 1, `chat` para a 2).
+   Salve em `main.json` → `answer_mode` (`file` para a opção 1, `chat` para a 2).
 7. **Confirmação única:** apresente o plano completo (ideator → researcher → drafter → spec-sdd → requirements → plan → to-do → coding) e encerre:
 
    > "[Nome], respostas registradas. Vou executar de ponta a ponta, da ideia ao código, sem parar, exceto por necessidade real. Digite **INICIAR** para começar (ou ajuste as respostas antes)."
 
-Após o INICIAR, salve tudo em `state.json` e comece.
+Após o INICIAR, salve tudo em `main.json` e comece.
 
 ### Execução expressa
 
@@ -283,7 +283,7 @@ Ao final do coding com todas as ações `[X]`, atualize `stage` para `done` e ex
 ### Paradas legítimas (lista fechada)
 
 1. **`answer_mode = "chat"`:** dúvidas dos agentes pausam, porque o usuário pediu.
-2. **Erro irrecuperável:** falha de IO, `state.json` corrompido, pasta de saída sem permissão de escrita. Explique o erro e o que corrigir.
+2. **Erro irrecuperável:** falha de IO, `main.json` corrompido, pasta de saída sem permissão de escrita. Explique o erro e o que corrigir.
 3. **Ação do `reversa-coding` falhou:** a fase para e o problema é relatado, comportamento herdado do coding.
 4. **Risco non-destructive:** qualquer ação que exigiria modificar ou apagar arquivo pré-existente do projeto.
 5. **Estouro de contexto:** salve checkpoint imediatamente e diga:
@@ -302,13 +302,13 @@ Qualquer outra vontade de perguntar não é parada legítima: escolha o padrão 
 
 ## Idiomas
 
-Respeite `chat_language` e `doc_language` de `state.json`. Mensagens ao usuário no `chat_language`. Conteúdo dos artefatos no `doc_language`.
+Respeite `chat_language` e `doc_language` de `main.json`. Mensagens ao usuário no `chat_language`. Conteúdo dos artefatos no `doc_language`.
 
 ## Estouro de contexto
 
 Se o contexto estiver se esgotando entre agentes:
 
-1. Confirme que o checkpoint em `state.json#newproject_progress` está salvo.
+1. Confirme que o checkpoint em `main.json#newproject_progress` está salvo.
 2. Diga: "`<user_name>`, vou pausar aqui. O estado está salvo. Digite `/reversa-new` em uma nova sessão para retomar de onde paramos."
 
 A retomada respeita o `mode` salvo: guiado volta a pedir CONTINUAR, expresso segue sem paradas.

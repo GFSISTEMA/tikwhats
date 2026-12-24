@@ -3,10 +3,10 @@ import { CriarChatFlow, DeletarChatFlow, ListarChatFlow, UpdateChatFlow } from '
 import { notificarErro, notificarSucesso } from 'src/utils/helpersNotifications'
 
 export const useChatFlowStore = defineStore('chatFlow', {
-  state: () => ({
+  main: () => ({
     chatFlows: [],
     loading: false,
-    // Builder state (migrated from Vuex)
+    // Builder main (migrated from Vuex)
     flow: {},
     usuarios: [],
     filas: []

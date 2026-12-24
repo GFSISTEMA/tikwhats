@@ -1,6 +1,6 @@
-# Guia de Checkpoints — .reversa/state.json
+# Guia de Checkpoints — .reversa/main.json
 
-O Reversa é o único agente que **escreve** no state.json. Os demais agentes apenas leem.
+O Reversa é o único agente que **escreve** no main.json. Os demais agentes apenas leem.
 
 ## Regras absolutas
 
@@ -65,7 +65,7 @@ Ao mover de fase:
 - Retire a fase concluída de `pending` e adicione a `completed`
 - Atualize `phase` para a próxima fase
 
-## Exemplo de state.json com análise em andamento
+## Exemplo de main.json com análise em andamento
 
 ```json
 {
@@ -103,4 +103,4 @@ Ao mover de fase:
 
 Se o contexto estiver se esgotando, salve o checkpoint atual e diga:
 
-> "[Nome], vou pausar aqui para preservar o contexto. Tudo está salvo em `.reversa/state.json`. Digite `reversa` em uma nova sessão para continuar de onde paramos."
+> "[Nome], vou pausar aqui para preservar o contexto. Tudo está salvo em `.reversa/main.json`. Digite `reversa` em uma nova sessão para continuar de onde paramos."

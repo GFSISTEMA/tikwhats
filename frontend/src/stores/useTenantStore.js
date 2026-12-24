@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { AdminListarEmpresas, AlterarTenant, CriarTenant, DeletarTenant } from 'src/service/empresas'
 
 export const useTenantStore = defineStore('tenants', {
-  state: () => ({
+  main: () => ({
     tenants: []
   }),
   actions: {

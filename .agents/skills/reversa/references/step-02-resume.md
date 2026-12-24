@@ -2,9 +2,9 @@
 
 ## 0. Verificação de migração em andamento
 
-Antes de tudo, leia `.reversa/state.json` apenas para resolver `output_folder` (padrão `_reversa_sdd`).
+Antes de tudo, leia `.reversa/main.json` apenas para resolver `output_folder` (padrão `_reversa_sdd`).
 
-Verifique se `<output_folder>/migration/.state.json` existe. Se não existir, pule esta seção e siga para a seção 1.
+Verifique se `<output_folder>/migration/.main.json` existe. Se não existir, pule esta seção e siga para a seção 1.
 
 Se existir, leia o arquivo e classifique o estado da migração:
 
@@ -45,7 +45,7 @@ Aguarde a resposta. NÃO escolha por conta própria.
 
 ## 1. Leitura do estado
 
-Leia `.reversa/state.json` e `.reversa/plan.md`.
+Leia `.reversa/main.json` e `.reversa/plan.md`.
 
 ## 2. Verificação de versão
 
@@ -59,7 +59,7 @@ Diga: "[Nome], bem-vindo de volta ao Reversa! 🎼"
 ## 4. Resumo de progresso
 
 Mostre:
-- ✅ Fases concluídas (campo `completed` do state.json)
+- ✅ Fases concluídas (campo `completed` do main.json)
 - 🔄 Fase atual (campo `phase`) com a última tarefa registrada em `checkpoints`
 - ⏳ Próximas fases (campo `pending`)
 
@@ -85,4 +85,4 @@ Após confirmação, retome a próxima tarefa pendente no plano (`.reversa/plan.
 
 **🚫 Não ofereça `/clear` + `/reversa` neste momento.** O usuário acabou de retomar a sessão; pedir para limpar e reabrir agora é redundante. O prompt de pausa entre etapas (descrito em `SKILL.md`, seção "Checkpoint preventivo entre etapas") só vale **depois** que um agente concluir trabalho dentro desta sessão, nunca na própria saudação de retomada.
 
-Consulte `references/checkpoint-guide.md` para as regras de escrita no state.json.
+Consulte `references/checkpoint-guide.md` para as regras de escrita no main.json.

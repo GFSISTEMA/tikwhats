@@ -9,7 +9,7 @@ import (
 
 func TestTicketLifecycleParity(t *testing.T) {
 	t.Log("Given the new Go backend is running")
-	t.Log("When a ticket state transition occurs (pending -> open -> closed)")
+	t.Log("When a ticket main transition occurs (pending -> open -> closed)")
 	t.Log("Then it must emit the identical WsMessage payload as the Node.js legacy")
 	// implementation simulated
 }

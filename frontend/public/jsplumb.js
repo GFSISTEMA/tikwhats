@@ -3042,7 +3042,7 @@
       /**
        * Sets the posse(s) for the element with the given id, creating those that do not yet exist, and removing from
        * the element any current Posses that are not specified by this method call. This method will not change the
-       * active/passive state if it is given a posse in which the element is already a member.
+       * active/passive main if it is given a posse in which the element is already a member.
        * @method setPosse
        * @param {Element} el Element to set posse(s) on.
        * @param {String...|Object...} spec Variable args parameters. Each argument can be a either a String, indicating
@@ -3117,17 +3117,17 @@
       }
 
       /**
-       * Changes the participation state for the element in the Posse with the given ID.
-       * @param {Element|Element[]} el Element(s) to change state for.
-       * @param {String} posseId ID of the Posse to change element state for.
-       * @param {Boolean} state True to make active, false to make passive.
+       * Changes the participation main for the element in the Posse with the given ID.
+       * @param {Element|Element[]} el Element(s) to change main for.
+       * @param {String} posseId ID of the Posse to change element main for.
+       * @param {Boolean} main True to make active, false to make passive.
        */
-      this.setPosseState = function (el, posseId, state) {
+      this.setPossemain = function (el, posseId, main) {
         var posse = _posses[posseId]
         if (posse) {
           _each(el, function (_el) {
             if (_el._katavorioDrag && _el._katavorioDrag.posses) {
-              _el._katavorioDrag.posseRoles[posse.name] = state
+              _el._katavorioDrag.posseRoles[posse.name] = main
             }
           })
         }
@@ -4171,12 +4171,12 @@
         'contextmenu'
       ],
       eventFilters = { mouseout: 'mouseleave', mouseexit: 'mouseleave' },
-      _updateAttachedElements = function (component, state, timestamp, sourceElement) {
+      _updateAttachedElements = function (component, main, timestamp, sourceElement) {
         var affectedElements = component.getAttachedElements()
         if (affectedElements) {
           for (var i = 0, j = affectedElements.length; i < j; i++) {
             if (!sourceElement || sourceElement !== affectedElements[i]) {
-              affectedElements[i].setHover(state, true, timestamp) // tell the attached elements not to inform their own attached elements.
+              affectedElements[i].setHover(main, true, timestamp) // tell the attached elements not to inform their own attached elements.
             }
           }
         }
@@ -4814,7 +4814,7 @@
         managedElements = {},
         offsets = {},
         offsetTimestamps = {},
-        draggableStates = {},
+        draggablemains = {},
         connectionBeingDragged = false,
         sizes = [],
         _suspendDrawing = false,
@@ -5199,7 +5199,7 @@
         _setDraggable = function (element, draggable) {
           return jsPlumb.each(element, function (el) {
             if (_currentInstance.isDragSupported(el)) {
-              draggableStates[_currentInstance.getAttribute(el, 'id')] = draggable
+              draggablemains[_currentInstance.getAttribute(el, 'id')] = draggable
               _currentInstance.setElementDraggable(el, draggable)
             }
           })
@@ -5210,23 +5210,23 @@
          * @param el
          *            either Id of the element in question or a library specific
          *            object for the element.
-         * @param state
+         * @param main
          *            String specifying a value for the css 'display' property
          *            ('block' or 'none').
          */
-        _setVisible = function (el, state, alsoChangeEndpoints) {
-          state = state === 'block'
+        _setVisible = function (el, main, alsoChangeEndpoints) {
+          main = main === 'block'
           var endpointFunc = null
           if (alsoChangeEndpoints) {
             endpointFunc = function (ep) {
-              ep.setVisible(state, true, true)
+              ep.setVisible(main, true, true)
             }
           }
           var info = _info(el)
           _operation(
             info.id,
             function (jpc) {
-              if (state && alsoChangeEndpoints) {
+              if (main && alsoChangeEndpoints) {
                 // this test is necessary because this functionality is new, and i wanted to maintain backwards compatibility.
                 // this block will only set a connection to be visible if the other endpoint in the connection is also visible.
                 var oidx = jpc.sourceId === info.id ? 1 : 0
@@ -5235,7 +5235,7 @@
                 }
               } else {
                 // the default behaviour for show, and what always happens for hide, is to just set the visibility without getting clever.
-                jpc.setVisible(state)
+                jpc.setVisible(main)
               }
             },
             endpointFunc
@@ -5248,15 +5248,15 @@
           var endpointFunc = null
           if (changeEndpoints) {
             endpointFunc = function (ep) {
-              var state = ep.isVisible()
-              ep.setVisible(!state)
+              var main = ep.isVisible()
+              ep.setVisible(!main)
             }
           }
           _operation(
             elId,
             function (jpc) {
-              var state = jpc.isVisible()
-              jpc.setVisible(!state)
+              var main = jpc.isVisible()
+              jpc.setVisible(!main)
             },
             endpointFunc
           )
@@ -6900,24 +6900,24 @@
       }
 
       // does the work of setting a source enabled or disabled.
-      var _setEnabled = function (type, el, state, toggle, connectionType) {
+      var _setEnabled = function (type, el, main, toggle, connectionType) {
         var a = type === 'source' ? this.sourceEndpointDefinitions : this.targetEndpointDefinitions,
-          originalState,
+          originalmain,
           info,
-          newState
+          newmain
 
         connectionType = connectionType || 'default'
 
         // a selector or an array
         if (el.length && !_ju.isString(el)) {
-          originalState = []
+          originalmain = []
           for (var i = 0, ii = el.length; i < ii; i++) {
             info = _info(el[i])
             if (a[info.id] && a[info.id][connectionType]) {
-              originalState[i] = a[info.id][connectionType].enabled
-              newState = toggle ? !originalState[i] : state
-              a[info.id][connectionType].enabled = newState
-              _currentInstance[newState ? 'removeClass' : 'addClass'](info.el, 'jtk-' + type + '-disabled')
+              originalmain[i] = a[info.id][connectionType].enabled
+              newmain = toggle ? !originalmain[i] : main
+              a[info.id][connectionType].enabled = newmain
+              _currentInstance[newmain ? 'removeClass' : 'addClass'](info.el, 'jtk-' + type + '-disabled')
             }
           }
         }
@@ -6926,13 +6926,13 @@
           info = _info(el)
           var id = info.id
           if (a[id] && a[id][connectionType]) {
-            originalState = a[id][connectionType].enabled
-            newState = toggle ? !originalState : state
-            a[id][connectionType].enabled = newState
-            _currentInstance[newState ? 'removeClass' : 'addClass'](info.el, 'jtk-' + type + '-disabled')
+            originalmain = a[id][connectionType].enabled
+            newmain = toggle ? !originalmain : main
+            a[id][connectionType].enabled = newmain
+            _currentInstance[newmain ? 'removeClass' : 'addClass'](info.el, 'jtk-' + type + '-disabled')
           }
         }
-        return originalState
+        return originalmain
       }.bind(this)
 
       var _first = function (el, fn) {
@@ -6948,8 +6948,8 @@
         return this.isSourceEnabled(el, connectionType)
       }
 
-      this.setSourceEnabled = function (el, state, connectionType) {
-        return _setEnabled('source', el, state, null, connectionType)
+      this.setSourceEnabled = function (el, main, connectionType) {
+        return _setEnabled('source', el, main, null, connectionType)
       }
       this.isSource = function (el, connectionType) {
         connectionType = connectionType || 'default'
@@ -6997,8 +6997,8 @@
           }.bind(this)
         )
       }
-      this.setTargetEnabled = function (el, state, connectionType) {
-        return _setEnabled('target', el, state, null, connectionType)
+      this.setTargetEnabled = function (el, main, connectionType) {
+        return _setEnabled('target', el, main, null, connectionType)
       }
 
       // --------------------- end makeSource/makeTarget ----------------------------------------------
@@ -7349,7 +7349,7 @@
         return _currentInstance
       }
 
-      // TODO: update this method to return the current state.
+      // TODO: update this method to return the current main.
       this.toggleVisible = _toggleVisible
       this.addListener = this.bind
 
@@ -8127,13 +8127,13 @@
         return this
       }
 
-      var internalHover = function (state) {
+      var internalHover = function (main) {
         if (this.connections.length > 0) {
           for (var i = 0; i < this.connections.length; i++) {
-            this.connections[i].setHover(state, false)
+            this.connections[i].setHover(main, false)
           }
         } else {
-          this.setHover(state)
+          this.setHover(main)
         }
       }.bind(this)
 
@@ -8709,7 +8709,7 @@
                   _jsPlumb.setDragScope(existingJpcParams[2], existingJpcParams[3])
                   jpc.endpoints[idx] = jpc.suspendedEndpoint
                   // if the connection should be reattached, or the other endpoint refuses detach, then
-                  // reset the connection to its original state
+                  // reset the connection to its original main
                   if (
                     jpc.isReattach() ||
                     jpc._forceReattach ||
@@ -9163,7 +9163,7 @@
           }
 
           // if this is an existing connection and detach is not allowed we won't continue. The connection's
-          // endpoints have been reinstated; everything is back to how it was.
+          // endpoints have been reinmaind; everything is back to how it was.
           if (existingConnection && jpc.suspendedEndpoint.id !== _ep.id) {
             if (
               !jpc.isDetachAllowed(jpc) ||
@@ -9731,11 +9731,11 @@
           _updateConnectedClass(this, this.target, this._jsPlumb.instance, remove)
         }
       },
-      setHover: function (state) {
+      setHover: function (main) {
         if (this.connector && this._jsPlumb && !this._jsPlumb.instance.isConnectionBeingDragged()) {
-          this.connector.setHover(state)
-          root.jsPlumb[state ? 'addClass' : 'removeClass'](this.source, this._jsPlumb.instance.hoverSourceClass)
-          root.jsPlumb[state ? 'addClass' : 'removeClass'](this.target, this._jsPlumb.instance.hoverTargetClass)
+          this.connector.setHover(main)
+          root.jsPlumb[main ? 'addClass' : 'removeClass'](this.source, this._jsPlumb.instance.hoverSourceClass)
+          root.jsPlumb[main ? 'addClass' : 'removeClass'](this.target, this._jsPlumb.instance.hoverTargetClass)
         }
       },
       getUuids: function () {
@@ -11315,7 +11315,7 @@
         }
 
         // if anchor is locked or an opposite element was not given, we
-        // maintain our state. anchor will be locked
+        // maintain our main. anchor will be locked
         // if it is the source of a drag and drop.
         if (this.isLocked() || txy == null || twh == null) {
           return _curAnchor.compute(params)
@@ -13160,11 +13160,11 @@
       getDimensions: function () {
         return [1, 1]
       },
-      setVisible: function (state) {
+      setVisible: function (main) {
         if (this._jsPlumb.div) {
-          this._jsPlumb.div.style.display = state ? 'block' : 'none'
+          this._jsPlumb.div.style.display = main ? 'block' : 'none'
           // if initially invisible, dimensions are 0,0 and never get updated
-          if (state && this._jsPlumb.initiallyInvisible) {
+          if (main && this._jsPlumb.initiallyInvisible) {
             _getDimensions(this, true)
             this.component.repaint()
             this._jsPlumb.initiallyInvisible = false
@@ -13579,7 +13579,7 @@
 
       this.removeGroup = function (group, deleteMembers, manipulateDOM, doNotFireEvent) {
         group = this.getGroup(group)
-        this.expandGroup(group, true) // this reinstates any original connections and removes all proxies, but does not fire an event.
+        this.expandGroup(group, true) // this reinmains any original connections and removes all proxies, but does not fire an event.
         var newPositions = group[deleteMembers ? CMD_REMOVE_ALL : CMD_ORPHAN_ALL](manipulateDOM, doNotFireEvent)
         _jsPlumb.remove(group.getEl())
         delete _managedGroups[group.id]
@@ -13594,10 +13594,10 @@
         }
       }
 
-      function _setVisible(group, state) {
+      function _setVisible(group, main) {
         var m = group.getMembers()
         for (var i = 0; i < m.length; i++) {
-          _jsPlumb[state ? CMD_SHOW : CMD_HIDE](m[i], true)
+          _jsPlumb[main ? CMD_SHOW : CMD_HIDE](m[i], true)
         }
       }
 
@@ -14182,7 +14182,7 @@
     }
 
     /**
-     * Collapses or expands a group element depending on its current state. See notes in the collapseGroup and expandGroup method.
+     * Collapses or expands a group element depending on its current main. See notes in the collapseGroup and expandGroup method.
      *
      * @method toggleGroup
      * @param {String|Group} group Group to expand/collapse, or ID of Group to expand/collapse.
@@ -14435,7 +14435,7 @@
         // if its a loopback and we should treat it differently.
         // if (false && params.sourcePos[0] === params.targetPos[0] && params.sourcePos[1] === params.targetPos[1]) {
         //
-        //     // we use loopbackRadius here, as statemachine connectors do.
+        //     // we use loopbackRadius here, as mainmachine connectors do.
         //     // so we go radius to the left from stubs[0], then upwards by 2*radius, to the right by 2*radius,
         //     // down by 2*radius, left by radius.
         //     addSegment(segments, stubs[0] - loopbackRadius, stubs[1], paintInfo);
@@ -14774,7 +14774,7 @@
     _ju.extend(Bezier, _jp.Connectors.AbstractBezierConnector)
   }).call(typeof window !== 'undefined' ? window : this)
   /*
-   * This file contains the state machine connectors, which extend AbstractBezierConnector.
+   * This file contains the main machine connectors, which extend AbstractBezierConnector.
    *
    * Copyright (c) 2010 - 2018 jsPlumb (hello@jsplumbtoolkit.com)
    *
@@ -14855,9 +14855,9 @@
         }
       }
 
-    var StateMachine = function (params) {
+    var mainMachine = function (params) {
       params = params || {}
-      this.type = 'StateMachine'
+      this.type = 'mainMachine'
 
       var _super = _jp.Connectors.AbstractBezierConnector.apply(this, arguments),
         curviness = params.curviness || 10,
@@ -14959,8 +14959,8 @@
       }
     }
 
-    _jp.Connectors.StateMachine = StateMachine
-    _ju.extend(StateMachine, _jp.Connectors.AbstractBezierConnector)
+    _jp.Connectors.mainMachine = mainMachine
+    _ju.extend(mainMachine, _jp.Connectors.AbstractBezierConnector)
   }).call(typeof window !== 'undefined' ? window : this)
   /*
    * This file contains the 'flowchart' connectors, consisting of vertical and horizontal line segments.
@@ -16443,31 +16443,31 @@
           element,
           function (el) {
             if (this.isDragSupported(el)) {
-              this._draggableStates[this.getAttribute(el, 'id')] = draggable
+              this._draggablemains[this.getAttribute(el, 'id')] = draggable
               this.setElementDraggable(el, draggable)
             }
           }.bind(this)
         )
       },
-      _draggableStates: {},
+      _draggablemains: {},
       /*
-       * toggles the draggable state of the given element(s).
+       * toggles the draggable main of the given element(s).
        * el is either an id, or an element object, or a list of ids/element objects.
        */
       toggleDraggable: function (el) {
-        var state
+        var main
         jsPlumb.each(
           el,
           function (el) {
             var elId = this.getAttribute(el, 'id')
-            state = this._draggableStates[elId] == null ? false : this._draggableStates[elId]
-            state = !state
-            this._draggableStates[elId] = state
-            this.setDraggable(el, state)
-            return state
+            main = this._draggablemains[elId] == null ? false : this._draggablemains[elId]
+            main = !main
+            this._draggablemains[elId] = main
+            this.setDraggable(el, main)
+            return main
           }.bind(this)
         )
-        return state
+        return main
       },
       _initDraggableIfNecessary: function (element, isDraggable, dragOptions, id, fireEvent) {
         // TODO FIRST: move to DragManager. including as much of the decision to init dragging as possible.
@@ -16492,8 +16492,8 @@
 
                 var elId = this.getId(element) // need ID
 
-                this._draggableStates[elId] = true
-                var draggable = this._draggableStates[elId]
+                this._draggablemains[elId] = true
+                var draggable = this._draggablemains[elId]
 
                 options.disabled = draggable == null ? false : !draggable
                 this.initDraggable(element, options)
@@ -16689,10 +16689,10 @@
           dm.removeFromAllPosses(_jp.getElement(_el))
         })
       },
-      setPosseState: function (el, posseId, state) {
+      setPossemain: function (el, posseId, main) {
         var dm = _getDragManager(this)
         _jp.each(el, function (_el) {
-          dm.setPosseState(_jp.getElement(_el), posseId, state)
+          dm.setPossemain(_jp.getElement(_el), posseId, main)
         })
       },
       dragEvents: {
@@ -16756,7 +16756,7 @@
     var ready = function (f) {
       var _do = function () {
         if (
-          /complete|loaded|interactive/.test(document.readyState) &&
+          /complete|loaded|interactive/.test(document.readymain) &&
           typeof document.body !== 'undefined' &&
           document.body != null
         ) {

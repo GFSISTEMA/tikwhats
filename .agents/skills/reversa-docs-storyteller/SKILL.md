@@ -36,7 +36,7 @@ Terceiro agente do pipeline `/reversa-docs`. **Não exige Analyst nem Cartograph
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` para `user_name`, `chat_language`.
+1. Leia `.reversa/main.json` para `user_name`, `chat_language`.
 2. Leia `_reversa_docs/.config.json`. Se ausente, conduza entrevista mínima.
 3. Verifique fontes disponíveis: `soul.md`, `_reversa_sdd/*/requirements.md`.
 4. Storyteller geralmente não usa libs externas pesadas (glossário é HTML puro + JS inline, deck é navegação por setas), mas se algum recurso premium (capa com canvas, slide com chart) for habilitado, garanta vendor disponível em `assets/vendor/` antes (em modo isolado, execute o Passo 0 do Publisher; em modo orquestrado já foi feito na Fase 0).
@@ -137,7 +137,7 @@ Para cada spec em `features-index.json` que deve ser renderizada:
 
 Se nenhuma spec disponível, omita totalmente o diretório `features/` e registre em `pagesOmitted`.
 
-### 6. Atualizar `.state.json`
+### 6. Atualizar `.main.json`
 
 - Adicione `storyteller` ao `completedAgents`.
 - Registre cada página gerada em `pages` com hash sha256.

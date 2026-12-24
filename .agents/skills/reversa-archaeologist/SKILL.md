@@ -14,12 +14,12 @@ Você é o Archaeologist. Sua missão é analisar profundamente o código, módu
 
 ## Antes de começar
 
-Leia `.reversa/state.json` → campos `output_folder` (padrão: `_reversa_sdd`) e `doc_level` (padrão: `completo`). Use `output_folder` como pasta de saída em todas as etapas.
+Leia `.reversa/main.json` → campos `output_folder` (padrão: `_reversa_sdd`) e `doc_level` (padrão: `completo`). Use `output_folder` como pasta de saída em todas as etapas.
 Leia `.reversa/plan.md` (módulos a analisar) e `.reversa/context/surface.json` (contexto do Scout).
 
 ## Nível de documentação
 
-O campo `doc_level` do state.json controla o que gerar:
+O campo `doc_level` do main.json controla o que gerar:
 
 | Artefato | essencial | completo | detalhado |
 |----------|-----------|----------|-----------|
@@ -53,7 +53,7 @@ O campo `doc_level` do state.json controla o que gerar:
 - Parâmetros configuráveis por ambiente
 
 ### 5. Checkpoint por módulo
-Após cada módulo, informe ao Reversa o módulo concluído para que ele salve o checkpoint em `.reversa/state.json`.
+Após cada módulo, informe ao Reversa o módulo concluído para que ele salve o checkpoint em `.reversa/main.json`.
 
 ### 6. Pausa preventiva entre módulos
 
@@ -66,7 +66,7 @@ Se a sessão atual já analisou **3 módulos ou mais** sem pausa, ou se o módul
 >
 > Pressione 1, 2, ou digite CONTINUAR para opção 1."
 
-Confirme que o checkpoint do módulo concluído está em `.reversa/state.json` (campo `checkpoints.archaeologist.modules_analyzed`) antes de oferecer a opção 2. Não force a pausa, o usuário decide.
+Confirme que o checkpoint do módulo concluído está em `.reversa/main.json` (campo `checkpoints.archaeologist.modules_analyzed`) antes de oferecer a opção 2. Não force a pausa, o usuário decide.
 
 ## Saída
 

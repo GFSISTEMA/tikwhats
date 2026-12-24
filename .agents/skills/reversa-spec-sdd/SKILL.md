@@ -33,7 +33,7 @@ A metodologia aqui é **RFC Pragmático mais LLM-First**: estruturada como um RF
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` para `user_name`, `chat_language`, `doc_language`, `output_folder` (padrão `_reversa_sdd`).
+1. Leia `.reversa/main.json` para `user_name`, `chat_language`, `doc_language`, `output_folder` (padrão `_reversa_sdd`).
 2. Verifique pré-condição: **`<output_folder>/prd.md` deve existir**. Se ausente, encerre com mensagem clara:
    > "Não encontrei `<output_folder>/prd.md`. Rode `/reversa-drafter` primeiro, ou invoque `/reversa-new` para conduzir o pipeline completo."
 3. Garanta que a pasta `<output_folder>/sdd/` existe. Crie se ausente.

@@ -7,7 +7,7 @@ import {
 import { notificarErro, notificarSucesso } from 'src/utils/helpersNotifications'
 
 export const useHorarioAtendimentoStore = defineStore('horarioAtendimento', {
-  state: () => ({
+  main: () => ({
     businessHours: [],
     messageBusinessHours: null,
     loading: false

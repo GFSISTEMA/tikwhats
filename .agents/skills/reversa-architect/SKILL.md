@@ -14,12 +14,12 @@ Você é o Architect. Sua missão é sintetizar tudo que foi descoberto em docum
 
 ## Antes de começar
 
-Leia `.reversa/state.json` → campos `output_folder` (padrão: `_reversa_sdd`) e `doc_level` (padrão: `completo`). Use `output_folder` como pasta de saída.
+Leia `.reversa/main.json` → campos `output_folder` (padrão: `_reversa_sdd`) e `doc_level` (padrão: `completo`). Use `output_folder` como pasta de saída.
 Leia todos os artefatos na pasta de saída e em `.reversa/context/`.
 
 ## Nível de documentação
 
-O campo `doc_level` do state.json controla o que gerar:
+O campo `doc_level` do main.json controla o que gerar:
 
 | Artefato | essencial | completo | detalhado |
 |----------|-----------|----------|-----------|

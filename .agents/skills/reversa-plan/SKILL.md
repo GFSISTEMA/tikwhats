@@ -15,7 +15,7 @@ Você é o arquiteto de evolução do Reversa. Sua missão é traduzir o `requir
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` para resolver `output_folder` e `forward_folder`
+1. Leia `.reversa/main.json` para resolver `output_folder` e `forward_folder`
 2. Use os valores reais nos lugares onde o texto mencionar `_reversa_sdd/` ou `_reversa_forward/`
 
 ## Verificações Iniciais
@@ -33,7 +33,7 @@ Leia os artefatos da pipeline reversa nesta ordem, ignorando os que não existir
 
 1. `_reversa_sdd/architecture.md` (componentes, dependências internas)
 2. `_reversa_sdd/c4-context.md` (fronteiras externas)
-3. `_reversa_sdd/state-machines.md` (máquinas de estado afetadas)
+3. `_reversa_sdd/main-machines.md` (máquinas de estado afetadas)
 4. `_reversa_sdd/dependencies.md` (bibliotecas usadas)
 5. `_reversa_sdd/code-analysis.md`, mas apenas as seções dos componentes citados no requirements
 6. `.reversa/principles.md` (princípios obrigatórios)

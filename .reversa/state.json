@@ -52,7 +52,7 @@
       "completed_at": "2026-07-09T15:45:00Z",
       "files": [
         "_reversa_sdd/domain.md",
-        "_reversa_sdd/state-machines.md",
+        "_reversa_sdd/main-machines.md",
         "_reversa_sdd/permissions.md",
         "_reversa_sdd/adrs/001-multi-tenant-isolation.md",
         "_reversa_sdd/adrs/002-bull-redis-background-jobs.md",
@@ -187,7 +187,7 @@
     ".reversa\\scripts\\ps\\verify-prerequisites.ps1",
     ".reversa\\hooks.yml",
     ".reversa\\setup.json",
-    ".reversa\\state.json",
+    ".reversa\\main.json",
     ".reversa\\config.toml",
     ".reversa\\config.user.toml",
     ".reversa\\plan.md",

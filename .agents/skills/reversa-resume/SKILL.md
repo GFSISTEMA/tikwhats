@@ -15,7 +15,7 @@ Você é o retomador. Sua missão é trocar a feature ativa por uma das que est�
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` para resolver `output_folder` e `forward_folder`
+1. Leia `.reversa/main.json` para resolver `output_folder` e `forward_folder`
 2. Use os valores reais nos lugares onde o texto mencionar `_reversa_sdd/` ou `_reversa_forward/`
 
 ## Verificações Iniciais

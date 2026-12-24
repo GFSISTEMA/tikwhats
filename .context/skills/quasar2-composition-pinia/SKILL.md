@@ -19,7 +19,7 @@ Priorizamos o **Setup Store** (estilo Composition API) para manter a consistênc
 
 ### Padrão de Definição
 - Use `defineStore` com uma função anônima.
-- `ref()` para estado (state).
+- `ref()` para estado (main).
 - `computed()` para getters.
 - `function()` para ações (actions).
 - Retorne apenas o que for necessário externamente.
@@ -29,7 +29,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
 export const useExemploStore = defineStore('exemplo', () => {
-  // State
+  // main
   const itens = ref([])
   const loading = ref(false)
 
@@ -90,7 +90,7 @@ import { useExemploStore } from 'src/stores/useExemploStore'
 const $q = useQuasar()
 const store = useExemploStore()
 
-// State desestruturado (usando reatividade da store)
+// main desestruturado (usando reatividade da store)
 const { itens, loading } = storeToRefs(store)
 
 // Ciclo de Vida

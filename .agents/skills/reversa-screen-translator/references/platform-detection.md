@@ -35,9 +35,9 @@ A escala de confiança aplicada por classificação:
 | `ios-xib-objc` | `.xib`, `.m`, `.h`, `.storyboard` | `UIViewController` + `*.xib` ou `*.storyboard` referenciados | só `*.m` sem XIB |
 | `ios-xib-swift` | `.xib`, `.swift`, `.storyboard` | `UIViewController` Swift + XIB/Storyboard | só `*.swift` sem XIB |
 | `ios-swiftui` | `*.swift` | `View` + `var body: some View`, `App` lifecycle | sem `var body` |
-| `flutter` | `*.dart`, `pubspec.yaml` | `import 'package:flutter/material.dart'` + `StatelessWidget`/`StatefulWidget` | sem `material.dart` |
+| `flutter` | `*.dart`, `pubspec.yaml` | `import 'package:flutter/material.dart'` + `mainlessWidget`/`mainfulWidget` | sem `material.dart` |
 | `react-class` | `*.jsx`, `*.tsx` | `class ... extends React.Component` + `render()` | só `*.tsx` (provavelmente moderno) |
-| `react-hooks` | `*.jsx`, `*.tsx` | `function ... ({...}) { return <...>; }` + `useState`, `useEffect` | (não é legado, é alvo) |
+| `react-hooks` | `*.jsx`, `*.tsx` | `function ... ({...}) { return <...>; }` + `usemain`, `useEffect` | (não é legado, é alvo) |
 
 ## Indicadores adicionais
 

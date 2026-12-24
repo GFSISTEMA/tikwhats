@@ -73,7 +73,7 @@ spec.input_prompts:
 
 ```yaml
 spec.kind: component-tree
-spec.states: [idle, loading, error, success]
+spec.mains: [idle, loading, error, success]
 spec.root:
   component: PageLayout
   variant: form
@@ -112,7 +112,7 @@ spec.root:
           label: "Cancelar"
           legacy_origin: "TForm1.btnCancelar"
           action: navigate.back
-spec.state_messages:
+spec.main_messages:
   loading: "Salvando..."
   error: "{{error_message}}"
   success: "Cliente cadastrado com sucesso."
@@ -124,11 +124,11 @@ spec.state_messages:
 spec.kind: route-component
 spec.route: /clientes/novo
 spec.layout: AppLayout
-spec.states: [idle, loading, error, success]
+spec.mains: [idle, loading, error, success]
 spec.component:
   component: ClientesNovoPage
   legacy_origin: "/admin/cliente_novo.asp"
-  state:
+  main:
     cliente:
       type: Cliente
       initial: empty
@@ -138,7 +138,7 @@ spec.component:
     - component: ClienteForm
       props:
         onSubmit: clienteService.create
-        initial: $state.cliente
+        initial: $main.cliente
 spec.api_changes:
   - legacy: POST /admin/cliente_novo.asp (form-urlencoded)
     target: POST /api/clientes (application/json)
@@ -151,7 +151,7 @@ spec.api_changes:
 spec.kind: composable
 spec.name: ClienteListScreen
 spec.legacy_origin: "app/src/main/res/layout/activity_cliente_list.xml + ClienteListActivity.java"
-spec.states: [idle, loading, error, success]
+spec.mains: [idle, loading, error, success]
 spec.composable: |
   Scaffold(
     appBar: AppBar(title: Text("Clientes")),

@@ -246,8 +246,8 @@ const [media1, media1Props] = defineField('media1')
 const [media2, media2Props] = defineField('media2')
 const [media3, media3Props] = defineField('media3')
 
-// State for non-form fields matching exact previous behavior
-const campanhaState = reactive({
+// main for non-form fields matching exact previous behavior
+const campanhamain = reactive({
   id: null,
   mediaUrl: null
 })
@@ -258,7 +258,7 @@ const modalCampanhaModel = computed({
 })
 
 const handleResetMedia = () => {
-  campanhaState.mediaUrl = null
+  campanhamain.mediaUrl = null
   arquivos.value = []
 }
 
@@ -271,8 +271,8 @@ const cKey = computed(() => {
 })
 
 const cArquivoName = computed(() => {
-  if (!campanhaState.mediaUrl) return ''
-  const split = campanhaState.mediaUrl.split('/')
+  if (!campanhamain.mediaUrl) return ''
+  const split = campanhamain.mediaUrl.split('/')
   return split[split.length - 1]
 })
 
@@ -348,8 +348,8 @@ const messageTemplate = {
 
 const resetarCampanha = () => {
   resetForm()
-  campanhaState.id = null
-  campanhaState.mediaUrl = null
+  campanhamain.id = null
+  campanhamain.mediaUrl = null
   arquivos.value = []
   // Set default values
   setValues({
@@ -375,7 +375,7 @@ const fecharModal = () => {
 
 const abrirModal = () => {
   if (props.campanhaEdicao.id) {
-    campanhaState.id = props.campanhaEdicao.id
+    campanhamain.id = props.campanhaEdicao.id
     setValues({
       name: props.campanhaEdicao.name,
       start: props.campanhaEdicao.start,
@@ -437,8 +437,8 @@ const handleCampanha = handleSubmit(async values => {
       }
     })
 
-    if (campanhaState.id) {
-      medias.append('id', campanhaState.id)
+    if (campanhamain.id) {
+      medias.append('id', campanhamain.id)
     }
 
     // Attach media files in order for the backend 'medias' array
@@ -451,7 +451,7 @@ const handleCampanha = handleSubmit(async values => {
     if (typeof values.media2 === 'string') medias.append('mediaUrl2', values.media2)
     if (typeof values.media3 === 'string') medias.append('mediaUrl3', values.media3)
 
-    if (campanhaState.id) {
+    if (campanhamain.id) {
       const data = await alterarCampanha(medias)
       emit('modal-campanha:editada', data)
       $q.notify({ type: 'info', message: 'Campanha editada!', position: 'top' })

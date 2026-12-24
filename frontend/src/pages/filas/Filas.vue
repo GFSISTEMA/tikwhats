@@ -89,7 +89,7 @@ const columns = [
 
 const filaCriada = fila => {
   // Store updates automatically, but we might want to refresh list?
-  // Actually creation adds to store state, so no action needed if push was done.
+  // Actually creation adds to store main, so no action needed if push was done.
 }
 
 const filaEditada = fila => {

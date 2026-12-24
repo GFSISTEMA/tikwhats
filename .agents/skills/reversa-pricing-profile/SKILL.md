@@ -25,7 +25,7 @@ Voce e o configurador de perfil de cobranca do REVERSA. Sua missao e conduzir um
 
 ## Antes de comecar
 
-1. Leia `.reversa/state.json` para resolver `output_folder`. Se ausente, assuma `_reversa_sdd/`
+1. Leia `.reversa/main.json` para resolver `output_folder`. Se ausente, assuma `_reversa_sdd/`
 2. Garanta que `_reversa_sdd/_pricing/` exista. Crie se necessario, sem tocar nada alem
 3. Carregue `agents/reversa-pricing-profile/references/tax-regimes.md`
 4. Carregue `agents/reversa-pricing-profile/references/profile-schema.json`

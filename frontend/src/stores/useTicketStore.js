@@ -24,7 +24,7 @@ export const useTicketStore = defineStore('ticket', () => {
   const mensagens = ref([])
   const notifications = ref([])
   const notificationsP = ref([])
-  const protocolos = ref([]) // Novo state
+  const protocolos = ref([]) // Novo main
   const ticketsCount = ref({
     open: 0,
     pending: 0,

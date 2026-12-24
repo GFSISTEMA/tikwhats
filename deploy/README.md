@@ -1,7 +1,7 @@
 # Guia de Deploy Automático: VPS Ubuntu & Coolify
 
 Este guia fornece duas opções para colocar o **tikwhats** em produção na sua VPS Ubuntu:
-1. **Opção 1 (100% Automática via Terminal)**: Executa um script bash que instala o Coolify, aloca SWAP, configura firewall, banco PostgreSQL, compila o Backend Go e o Frontend Vue 3 direto da branch `state`.
+1. **Opção 1 (100% Automática via Terminal)**: Executa um script bash que instala o Coolify, aloca SWAP, configura firewall, banco PostgreSQL, compila o Backend Go e o Frontend Vue 3 direto da branch `main`.
 2. **Opção 2 (Configuração via Interface do Coolify)**: Para configurar exatamente as telas mostradas no seu painel (`frontend izing` e `backend izing`).
 
 ---
@@ -11,7 +11,7 @@ Este guia fornece duas opções para colocar o **tikwhats** em produção na sua
 Acesse sua VPS Ubuntu via SSH como `root` e execute o comando de uma linha:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/GFSISTEMA/tikwhats/state/deploy/install-coolify-tiktickets.sh | bash
+curl -fsSL https://raw.githubusercontent.com/GFSISTEMA/tikwhats/main/deploy/install-coolify-tiktickets.sh | bash
 ```
 
 ### O que o script faz automaticamente:
@@ -46,7 +46,7 @@ No Coolify:
 Na tela da sua imagem (`production / backend izing`):
 1. **General**:
    - **Repository**: `GFSISTEMA/tikwhats`
-   - **Branch**: `state`
+   - **Branch**: `main`
    - **Build Pack**: Selecione **Dockerfile**.
    - **Base Directory**: `/backend`
    - **Dockerfile Location**: `/backend/Dockerfile` (ou `/Dockerfile` se o Base Directory for `/backend`).
@@ -75,7 +75,7 @@ Na tela da sua imagem (`production / backend izing`):
 Na tela da sua imagem (`production / frontend izing`):
 1. **General**:
    - **Repository**: `GFSISTEMA/tikwhats`
-   - **Branch**: `state`
+   - **Branch**: `main`
    - **Build Pack**: Selecione **Dockerfile**.
    - **Base Directory**: `/frontend`
    - **Dockerfile Location**: `/frontend/Dockerfile` (ou `/Dockerfile` se o Base Directory for `/frontend`).

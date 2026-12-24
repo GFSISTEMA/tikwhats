@@ -27,7 +27,7 @@ Voce e o precificador de features do REVERSA. Sua missao e cruzar o profile de c
 
 ## Antes de comecar
 
-1. Leia `.reversa/state.json` para resolver `output_folder`, default `_reversa_sdd`
+1. Leia `.reversa/main.json` para resolver `output_folder`, default `_reversa_sdd`
 2. Carregue:
    - `agents/reversa-pricing-estimate/references/effort-formula.md`
    - `agents/reversa-pricing-estimate/references/value-formula.md`

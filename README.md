@@ -117,7 +117,7 @@ Um ecossistema **SaaS Multi-tenant** avançado para gestão de atendimento multi
 - **GORM**: ORM moderno para PostgreSQL com automigrations.
 - **Redis & Asynq**: Fila assíncrona para disparos em massa, campanhas e workers.
 - **Gorilla WebSocket**: Conexão bidirecional em tempo real para sincronização instantânea.
-- **JWT (golang-jwt/v5)**: Autenticação segura stateless multi-tenant.
+- **JWT (golang-jwt/v5)**: Autenticação segura mainless multi-tenant.
 
 ### **Frontend (Vue 3)**
 - **Vue.js 3.5**: Core framework reativo com Composition API.
@@ -144,7 +144,7 @@ Um ecossistema **SaaS Multi-tenant** avançado para gestão de atendimento multi
 Você pode instalar todo o ecossistema (PostgreSQL, Backend Go, Frontend Vue 3 e Traefik com SSL Let's Encrypt automático) com **um único comando** em uma VPS Ubuntu zerada (Ubuntu 22.04 ou 24.04):
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/GFSISTEMA/tikwhats/state/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/GFSISTEMA/tikwhats/main/install.sh)
 ```
 
 O instalador interativo irá:

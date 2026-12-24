@@ -22,7 +22,7 @@ Esse skill é o ponto de entrada do Time Reversa Docs. Não substitui nem altera
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json`, especialmente: `user_name`, `chat_language`, `output_folder` (padrão `_reversa_sdd`).
+1. Leia `.reversa/main.json`, especialmente: `user_name`, `chat_language`, `output_folder` (padrão `_reversa_sdd`).
 2. Leia `_reversa_docs/.config.json` se existir.
 3. Detecte fontes disponíveis lendo `references/expected_sources.yaml` e verificando a presença de cada uma. Popule mentalmente o objeto `knowledgeSources`.
 
@@ -30,7 +30,7 @@ Esse skill é o ponto de entrada do Time Reversa Docs. Não substitui nem altera
 
 Nada fora de `_reversa_docs/` é modificado. Os artefatos do core (`_reversa_sdd/`, `.reversa/soul.md`, `.reversa/chronicle.md`, código fonte do projeto legado) são apenas lidos.
 
-Se `_reversa_docs/` já existir com conteúdo, leia `.state.json` e ofereça ao usuário as opções de regeneração antes de sobrescrever (ver seção "Regeneração").
+Se `_reversa_docs/` já existir com conteúdo, leia `.main.json` e ofereça ao usuário as opções de regeneração antes de sobrescrever (ver seção "Regeneração").
 
 ## Processo
 
@@ -132,7 +132,7 @@ Para cada agente na sequência:
 
 1. Informe: "Iniciando o **[Agente]**, [o que ele vai fazer]."
 2. Ative o skill `reversa-docs-<nome>` correspondente. Se a engine não suportar ativação direta, leia o `SKILL.md` do agente e execute no contexto atual passando o `.config.json` como entrada.
-3. Após conclusão, atualize `_reversa_docs/.state.json`: adicione o agente ao array `completedAgents`, registre as páginas geradas em `pages`, calcule hash sha256 de cada página.
+3. Após conclusão, atualize `_reversa_docs/.main.json`: adicione o agente ao array `completedAgents`, registre as páginas geradas em `pages`, calcule hash sha256 de cada página.
 4. Apresente resumo:
 
 > "**[Agente]** concluído.
@@ -144,7 +144,7 @@ Para cada agente na sequência:
 >
 > Digite **CONTINUAR** para prosseguir, ou **cancelar** para parar aqui."
 
-Se o usuário digitar `cancelar`, salve o estado atual em `.state.json` (com `pendingAgents` populado) e termine. As páginas já geradas ficam preservadas.
+Se o usuário digitar `cancelar`, salve o estado atual em `.main.json` (com `pendingAgents` populado) e termine. As páginas já geradas ficam preservadas.
 
 ### 6. Resumo final (após Publisher)
 
@@ -177,7 +177,7 @@ Quando o usuário invocar `/reversa-docs --auto`:
 
 ## Regeneração
 
-Se `_reversa_docs/.state.json` já existe (segunda execução), apresente:
+Se `_reversa_docs/.main.json` já existe (segunda execução), apresente:
 
 > "[Nome], já existe um mini-site em `_reversa_docs/` gerado em [data do `lastCheckpoint`]. O que você quer fazer?
 >
@@ -194,7 +194,7 @@ Backup automático em `_reversa_docs/.backup-<YYYYMMDD-HHMMSS>/` antes de qualqu
 
 ## Telemetria local
 
-Ao final do pipeline (sucesso ou falha parcial), grave em `_reversa_docs/.state.json`:
+Ao final do pipeline (sucesso ou falha parcial), grave em `_reversa_docs/.main.json`:
 - `pipelineDurationMs` (int)
 - `pagesGenerated` (array)
 - `pagesOmitted` (array de `{page, reason}`)
@@ -206,7 +206,7 @@ Nenhuma coleta remota. Tudo fica no projeto do usuário.
 ## Estouro de contexto
 
 Se o contexto estiver se esgotando entre agentes:
-1. Salve `.state.json` com `pendingAgents` populado.
+1. Salve `.main.json` com `pendingAgents` populado.
 2. Diga: "[Nome], vou pausar entre agentes. Tudo salvo. Digite `/reversa-docs` em uma nova sessão para continuar."
 
 ## Regras absolutas
@@ -224,7 +224,7 @@ Essas invariantes valem para Mapper, Analyst, Storyteller e Publisher. O Publish
 
 1. **Funciona via `file://`**: usuário abre `index.html` com duplo clique e tudo funciona. Nenhuma página faz `fetch()` para arquivos locais (CORS bloqueia origin `null`). Dados vêm de `window.RV_DATA.<chave>`, injetado pelo `assets/js/data.js` que o Publisher gera no passo 3.
 2. **Funciona offline**: nenhuma página tem `<script src="https://...">` para CDN. Libs externas (Three.js, D3, Highcharts, OrbitControls e módulos) ficam em `assets/vendor/`, baixadas pelo Publisher via `agents/reversa-docs-publisher/references/vendor-pins.yaml`.
-3. **Nav reflete `pagesGenerated`**: o `<!-- NAV_LINKS -->` do `viewer.html` é preenchido pelo Publisher no passo 4, lendo `.state.json.pagesGenerated`. Páginas omitidas não aparecem no nav. Mapper, Analyst e Storyteller **deixam o marcador como está**, sem preencher hardcoded.
+3. **Nav reflete `pagesGenerated`**: o `<!-- NAV_LINKS -->` do `viewer.html` é preenchido pelo Publisher no passo 4, lendo `.main.json.pagesGenerated`. Páginas omitidas não aparecem no nav. Mapper, Analyst e Storyteller **deixam o marcador como está**, sem preencher hardcoded.
 4. **Smoke test no Publisher**: o Publisher faz teste real de carregamento (http.server + GET + grep de padrões de erro) antes de declarar sucesso. Falha aparece em destaque no resumo final.
 5. **Scripts Python emitidos sempre começam com preâmbulo de encoding** para evitar `UnicodeEncodeError` em Windows com Python 3.12+ default cp1252:
 

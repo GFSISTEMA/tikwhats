@@ -209,7 +209,7 @@
         />
       </template>
 
-      <!-- Recording State -->
+      <!-- Recording main -->
       <template v-else>
         <div class="full-width flex items-center justify-between q-px-md">
           <q-btn

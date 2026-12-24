@@ -35,7 +35,7 @@ Segundo agente do pipeline `/reversa-docs`. Reusa os JSONs intermediários do Ma
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` para `user_name`, `chat_language`.
+1. Leia `.reversa/main.json` para `user_name`, `chat_language`.
 2. Leia `_reversa_docs/.config.json`. Se ausente, conduza entrevista mínima.
 3. Verifique presença de `modules.json` e `deps.json`. Se ausentes, invoque os scripts do Mapper para gerá-los (`extract_modules.py`, `extract_deps.py`). Política de cache em `agents/reversa-docs-mapper/references/extraction-policy.md`.
 4. Verifique se `_reversa_docs/assets/vendor/highcharts.js` (e módulos associados) existe. Se ausente em modo isolado, execute o Passo 0 do Publisher (`agents/reversa-docs-publisher/SKILL.md`) lendo `vendor-pins.yaml` para baixar Highcharts + módulos com retry de CDN. No modo orquestrado, isso já foi feito na Fase 0.
@@ -114,7 +114,7 @@ Salve em `_reversa_docs/assets/data/metrics.json`.
 6. Cada evento clicável abre painel lateral com detalhes (use `EVENT_DETAILS` marker).
 7. Salve em `_reversa_docs/timeline.html`.
 
-### 5. Atualizar `.state.json`
+### 5. Atualizar `.main.json`
 
 - Adicione `analyst` ao array `completedAgents`.
 - Registre páginas geradas em `pages` com hash sha256.

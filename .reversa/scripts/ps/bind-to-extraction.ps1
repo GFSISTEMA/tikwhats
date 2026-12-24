@@ -5,7 +5,7 @@
 #   bind-to-extraction.ps1 [-Json] [-For <comando>]
 #
 # -For requirements   architecture, domain, inventory
-# -For plan           architecture, c4-context, state-machines, dependencies, code-analysis
+# -For plan           architecture, c4-context, main-machines, dependencies, code-analysis
 # -For to-do          architecture, code-analysis
 # -For audit          architecture, domain
 # -For coding         architecture, domain, code-analysis
@@ -32,12 +32,12 @@ if (-not (Test-Path -LiteralPath $sddDir -PathType Container)) {
 
 $wanted = switch ($For) {
   'requirements' { @('architecture.md','domain.md','inventory.md') }
-  'plan'         { @('architecture.md','c4-context.md','state-machines.md','dependencies.md','code-analysis.md') }
+  'plan'         { @('architecture.md','c4-context.md','main-machines.md','dependencies.md','code-analysis.md') }
   'to-do'        { @('architecture.md','code-analysis.md') }
   'todo'         { @('architecture.md','code-analysis.md') }
   'audit'        { @('architecture.md','domain.md') }
   'coding'       { @('architecture.md','domain.md','code-analysis.md') }
-  default        { @('architecture.md','c4-context.md','code-analysis.md','confidence-report.md','dependencies.md','domain.md','inventory.md','questions.md','state-machines.md') }
+  default        { @('architecture.md','c4-context.md','code-analysis.md','confidence-report.md','dependencies.md','domain.md','inventory.md','questions.md','main-machines.md') }
 }
 
 $present = New-Object System.Collections.Generic.List[string]

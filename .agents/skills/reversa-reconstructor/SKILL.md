@@ -45,7 +45,7 @@ Verifique se `_reversa_sdd/migration/handoff.md` existe.
 
 Aguarde a resposta. NÃO escolha por conta própria. Persista a escolha em memória da sessão para usar nos passos 3 e 4 e para gravar no plano. Se a opção 3 for ambígua, refaça a pergunta uma vez antes de decidir.
 
-**Caso especial: migração em andamento (sem `handoff.md`).** Se existir `_reversa_sdd/migration/.state.json` mas não existir `handoff.md`, informe:
+**Caso especial: migração em andamento (sem `handoff.md`).** Se existir `_reversa_sdd/migration/.main.json` mas não existir `handoff.md`, informe:
 > "Detectei uma migração **em andamento** (sem `handoff.md`). Para reconstruir a partir das specs da migração, finalize-a com `/reversa-migrate` antes. Vou prosseguir com as specs originais. Tudo bem?"
 >
 > Se o usuário disser não, encerre sem fazer nada.
@@ -72,7 +72,7 @@ Se a fonte do plano existente for diferente da escolhida no Passo 2, alerte expl
 
 Leia APENAS estes arquivos (nesta ordem):
 
-1. `.reversa/state.json` — se existir: extrai `project`, `user_name`, `chat_language`
+1. `.reversa/main.json` — se existir: extrai `project`, `user_name`, `chat_language`
 2. `_reversa_sdd/gaps.md` — se existir
 3. `_reversa_sdd/confidence-report.md` — se existir
 4. `_reversa_sdd/architecture.md`
@@ -93,7 +93,7 @@ Ordem canônica bottom-up:
 ```
 1. Schema do banco de dados      → database/erd.md + database/data-dictionary.md
 2. Entidades de domínio          → domain.md
-3. Máquinas de estado            → state-machines.md (se existir)
+3. Máquinas de estado            → main-machines.md (se existir)
 4. Units folha                   → <unit>/{requirements,design,tasks}.md (uma por tarefa, sem dependentes)
 5. Units intermediárias          → <unit>/{requirements,design,tasks}.md (ordem da árvore)
 6. Camada de API                 → openapi/
@@ -133,7 +133,7 @@ Após gerar, apresente ao usuário:
 
 Leia APENAS estes arquivos (nesta ordem):
 
-1. `.reversa/state.json` — se existir: extrai `project`, `user_name`, `chat_language`
+1. `.reversa/main.json` — se existir: extrai `project`, `user_name`, `chat_language`
 2. `_reversa_sdd/migration/handoff.md` — ponto de entrada, lista artefatos disponíveis e itens REFERIDOS À CODIFICAÇÃO
 3. `_reversa_sdd/migration/paradigm_decision.md` — decide o "como pensar" (paradigma alvo)
 4. `_reversa_sdd/migration/topology_decision.md` — decide o "como organizar a árvore" (preservar/modernizar/híbrido)

@@ -9,7 +9,7 @@
       row-key="id"
       flat
       bordered
-      binary-state-sort
+      binary-main-sort
       class="report-table"
     >
       <!-- Top Slot Customizado -->

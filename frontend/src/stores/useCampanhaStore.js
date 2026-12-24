@@ -14,7 +14,7 @@ import {
 import { notificarErro } from 'src/utils/helpersNotifications'
 
 export const useCampanhaStore = defineStore('campanha', {
-  state: () => ({
+  main: () => ({
     campanhas: [],
     loading: false,
     filtros: {
@@ -24,8 +24,8 @@ export const useCampanhaStore = defineStore('campanha', {
     }
   }),
   getters: {
-    campanhasAtivas: (state) => state.campanhas.filter(c => c.status === 'processing'),
-    campanhasAgendadas: (state) => state.campanhas.filter(c => c.status === 'scheduled'),
+    campanhasAtivas: (main) => main.campanhas.filter(c => c.status === 'processing'),
+    campanhasAgendadas: (main) => main.campanhas.filter(c => c.status === 'scheduled'),
     getStatusLabel: () => (status) => {
       const labels = {
         pending: 'Pendente',

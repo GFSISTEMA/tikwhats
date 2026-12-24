@@ -15,10 +15,10 @@
       />
     </div>
 
-    <!-- Error State -->
+    <!-- Error main -->
     <div
       v-if="error"
-      class="pdf-error-state flex flex-center column q-pa-md text-center"
+      class="pdf-error-main flex flex-center column q-pa-md text-center"
     >
       <q-icon
         name="mdi-alert-circle-outline"
@@ -384,7 +384,7 @@ watch(() => props.url, () => {
   z-index: 10;
 }
 
-.pdf-error-state {
+.pdf-error-main {
   height: 100%;
   color: #a1a1aa;
 }

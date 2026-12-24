@@ -192,7 +192,7 @@ O módulo é totalmente responsivo:
 - Quasar Framework
 - TypeScript
 - WebSockets
-- Pinia (State Management)
+- Pinia (main Management)
 
 ## 🤝 Contribuindo
 

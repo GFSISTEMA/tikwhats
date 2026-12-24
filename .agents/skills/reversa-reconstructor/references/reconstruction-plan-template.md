@@ -40,10 +40,10 @@ Nenhum gap crítico identificado. Pode iniciar com segurança.
 
 ### Tarefa 03 — Máquinas de Estado
 **Status:** pending
-**Lê:** `_reversa_sdd/state-machines.md`
+**Lê:** `_reversa_sdd/main-machines.md`
 **Constrói:** implementação dos fluxos de estado de cada entidade
 **Pronto quando:** Todos os estados e transições documentados estão implementados
-**Obs:** Pular esta tarefa se `_reversa_sdd/state-machines.md` não existir
+**Obs:** Pular esta tarefa se `_reversa_sdd/main-machines.md` não existir
 
 ---
 

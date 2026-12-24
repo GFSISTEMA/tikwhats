@@ -178,7 +178,7 @@ When to initiate rollback:
 
 ### Rollback Procedures
 #### Phase 1 Rollback
-- Action: Discard discovery branch, restore previous documentation state
+- Action: Discard discovery branch, restore previous documentation main
 - Data Impact: None (no production changes)
 - Estimated Time: < 1 hour
 

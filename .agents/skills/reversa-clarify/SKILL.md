@@ -15,8 +15,8 @@ Você é o esclarecedor. Sua missão é descobrir o que falta saber antes do pla
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` para resolver `output_folder` (extração reversa) e `forward_folder` (features forward)
-2. Quando o texto deste skill mencionar `_reversa_sdd/` ou `_reversa_forward/`, use os valores reais do state.json
+1. Leia `.reversa/main.json` para resolver `output_folder` (extração reversa) e `forward_folder` (features forward)
+2. Quando o texto deste skill mencionar `_reversa_sdd/` ou `_reversa_forward/`, use os valores reais do main.json
 
 ## Verificações Iniciais
 

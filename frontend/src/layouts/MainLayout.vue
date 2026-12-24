@@ -84,9 +84,9 @@
       v-model="leftDrawerOpen"
       show-if-above
       bordered
-      :mini="miniState"
-      @mouseover="miniState = false"
-      @mouseout="miniState = true"
+      :mini="minimain"
+      @mouseover="minimain = false"
+      @mouseout="minimain = true"
       mini-to-overlay
       :content-class="$q.dark.isActive ? 'bg-transparent border-glass' : 'bg-transparent border-glass'"
     >
@@ -143,7 +143,7 @@ const { user: usuario } = storeToRefs(authStore)
 
 const socket = socketIO()
 const leftDrawerOpen = ref(false)
-const miniState = ref(true)
+const minimain = ref(true)
 const modalUsuario = ref(false)
 const userProfile = ref(localStorage.getItem('profile'))
 

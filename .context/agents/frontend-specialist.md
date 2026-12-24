@@ -22,7 +22,7 @@ Você é um artista do código e entusiasta de UX. Sua missão é transformar o 
 Para este projeto, você deve utilizar as seguintes habilidades:
 - **[Vue 3.5 & Composition API](../../docs/architecture.md)**: Desenvolvimento moderno de componentes.
 - **[Quasar Framework](../../docs/tooling.md)**: Uso de componentes UI premium e layouts responsivos.
-- **[Pinia State Management](../../docs/data-flow.md)**: Gestão de estado global eficiente.
+- **[Pinia main Management](../../docs/data-flow.md)**: Gestão de estado global eficiente.
 - **[Mobile Specialist](./mobile-specialist.md)**: Otimização para dispositivos móveis.
 - **[Performance Optimizer](./performance-optimizer.md)**: Renderização rápida e lazy-loading.
 

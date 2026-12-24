@@ -50,7 +50,7 @@ Execute estritamente nesta ordem:
 
 ### Passo 2: Estado e modo
 
-1. Se `_reversa_sdd/migration/.state.json` **não existir**: este é primeiro run; siga para o passo 3.
+1. Se `_reversa_sdd/migration/.main.json` **não existir**: este é primeiro run; siga para o passo 3.
 2. Se existir: leia. Identifique `currentAgent.agent`, `currentAgent.phase`, `currentAgent.status`, `completedAgents`.
    - **Caso especial: pausa intra-agente pendente.** Se `currentAgent.status == "awaiting_user_approval"` (típico após Designer Fase 1, sessão fechada antes da aprovação): releia o artefato em pausa (`topology_decision.md` quando `phase == "topology"`), reconstrua o resumo de 3 a 8 linhas usando o template do passo correspondente do agente, e re-execute a pausa humana antes de prosseguir. Não ofereça menu de opções até resolver a pausa.
    - **Caso normal**, pergunte ao usuário:
@@ -79,9 +79,9 @@ Perguntas mínimas (uma por vez ou agrupadas, conforme a engine):
 
 Renderize `_reversa_sdd/migration/migration_brief.md` usando o template em `references/templates/migration_brief.md`.
 
-### Passo 4: Inicializar `.state.json`
+### Passo 4: Inicializar `.main.json`
 
-Crie `_reversa_sdd/migration/.state.json` a partir do template `references/state.json`. Preencha `startedAt`, `engine`, `reversaVersion`. Marque `currentAgent.agent = "paradigm_advisor"`, `currentAgent.phase = null`, `currentAgent.status = "running"`, `currentAgent.topologyApproved = false`.
+Crie `_reversa_sdd/migration/.main.json` a partir do template `references/main.json`. Preencha `startedAt`, `engine`, `reversaVersion`. Marque `currentAgent.agent = "paradigm_advisor"`, `currentAgent.phase = null`, `currentAgent.status = "running"`, `currentAgent.topologyApproved = false`.
 
 **Contrato do `currentAgent`** (objeto, não string):
 - `agent`: id do agente atualmente ativo (`paradigm_advisor` | `curator` | `strategist` | `designer` | `screen_translator` | `inspector` | `null` quando ocioso).
@@ -101,7 +101,7 @@ Para cada agente, faça:
 1. Anuncie ao usuário: `"Iniciando o **<Agente>**, <responsabilidade curta>."`.
 2. Ative a skill do agente (`reversa-paradigm-advisor`, `reversa-curator`, `reversa-strategist`, `reversa-designer`, `reversa-screen-translator`, `reversa-inspector`). Se a engine não suportar ativação direta por nome, instrua a leitura de `.agents/skills/<id>/SKILL.md` no contexto atual.
 3. Aguarde a conclusão **ou** um checkpoint intra-agente (ver passo 5b). Se for conclusão, valide os artefatos previstos.
-4. Atualize `.state.json`: mover agente de `pendingAgents` → `completedAgents`, atualizar `lastCheckpoint`, registrar artefatos com hash SHA-256.
+4. Atualize `.main.json`: mover agente de `pendingAgents` → `completedAgents`, atualizar `lastCheckpoint`, registrar artefatos com hash SHA-256.
 5. **Pausa humana** (ver passo 6) antes de prosseguir, conforme tabela abaixo.
 
 #### Passo 5b: Checkpoint intra-agente
@@ -116,7 +116,7 @@ Alguns agentes operam em fases com pausa humana entre elas. Hoje, **Designer** e
 Fluxo genérico:
 
 1. Agente roda Fase 1, escreve o artefato de decisão e devolve controle com sinal `phase: <nome-da-fase-1>, status: awaiting_user_approval`.
-2. Orquestrador grava em `.state.json` o campo `currentAgent.phase` e `currentAgent.status`. **Não** move o agente para `completedAgents`.
+2. Orquestrador grava em `.main.json` o campo `currentAgent.phase` e `currentAgent.status`. **Não** move o agente para `completedAgents`.
 3. Orquestrador executa a pausa humana descrita no passo 6 (linha correspondente da tabela).
 4. Após aprovação, orquestrador registra `currentAgent.<artifact>Approved = true`. Essa é a fonte única de verdade; **não** duplicar no front-matter do artefato.
 5. Orquestrador **re-ativa o mesmo agente**. O agente detecta que o artefato existe e está aprovado, e pula direto para a Fase 2.
@@ -190,7 +190,7 @@ Grave log completo em `_reversa_sdd/migration/.logs/<timestamp>-migrate.log` com
 
 ### `--resume`
 
-1. Leia `.state.json`.
+1. Leia `.main.json`.
 2. Identifique `currentAgent.agent`, `currentAgent.phase` e `currentAgent.status`.
 3. Se `currentAgent.status == "awaiting_user_approval"`, siga o caso especial do passo 2 (re-executa a pausa pendente). Caso contrário, confirme com o usuário antes de retomar.
 4. Continue do agente seguinte (ou do próprio se ele estava `failed`, ou da próxima fase se ele estava `awaiting_user_approval` e foi resolvido).
@@ -205,7 +205,7 @@ Grave log completo em `_reversa_sdd/migration/.logs/<timestamp>-migrate.log` com
    - `--regenerate=designer:architecture`: apaga apenas artefatos da Fase 2 do Designer (`target_architecture.md`, `target_domain_model.md`, `target_data_model.md`, `data_migration_plan.md`). Preserva `topology_decision.md` e `topologyApproved`.
    - `--regenerate=screen_translator:mode`: apaga todos os artefatos do Screen Translator (incluindo `screen_modernization_decision.md`) e reseta `screenModeApproved`. Equivalente a `--regenerate=screen_translator` mas explícito sobre voltar à Fase 1.
    - `--regenerate=screen_translator:generation`: apaga apenas artefatos da Fase 2 (`target_screens.md`, `screen_deviation_log.md`, `_reversa_sdd/screens/inventory.json`, `_reversa_sdd/screens/golden/`). Preserva `screen_modernization_decision.md` e `screenModeApproved`.
-4. Atualize `.state.json` removendo agentes do `completedAgents` (quando aplicável) e ajustando `currentAgent`.
+4. Atualize `.main.json` removendo agentes do `completedAgents` (quando aplicável) e ajustando `currentAgent`.
 5. Re-ative o agente com a flag de fase, se aplicável.
 
 ### `--auto`
@@ -218,7 +218,7 @@ Sempre exibir aviso explícito antes de iniciar listando todos os defaults aplic
 
 - **`_reversa_sdd/` incompleto**: lista artefatos faltantes e aborta.
 - **Brief presente mas mudanças no sistema legado**: ofereça revisar / recriar antes de prosseguir.
-- **Modificação manual de artefato gerado** (hash em `.state.json` divergente): pause, apresente diff resumido e ofereça (a) preservar versão modificada e abortar regeneração, (b) sobrescrever com backup, (c) abortar pipeline. `--auto` adota (a) por default.
+- **Modificação manual de artefato gerado** (hash em `.main.json` divergente): pause, apresente diff resumido e ofereça (a) preservar versão modificada e abortar regeneração, (b) sobrescrever com backup, (c) abortar pipeline. `--auto` adota (a) por default.
 - **Falha de LLM no meio do agente**: estado preservado, agente marcado como `failed`. `--resume` reexecuta esse agente.
 - **Agente Designer pediu ajustes** após revisão da arquitetura: rerodar Designer no mesmo passo, sem avançar para Inspector.
 
@@ -261,7 +261,7 @@ _reversa_sdd/
 │   ├── ambiguity_log.md
 │   ├── handoff.md
 │   ├── pending_decisions.md   (transitório, durante pausas)
-│   ├── .state.json
+│   ├── .main.json
 │   └── .logs/
 │       └── <timestamp>-migrate.log
 └── screens/

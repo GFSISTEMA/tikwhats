@@ -37,7 +37,7 @@ Schemas formais em `specs/reversa-docs/design.md`, seção "JSONs intermediário
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` para `user_name`, `chat_language`.
+1. Leia `.reversa/main.json` para `user_name`, `chat_language`.
 2. Leia `_reversa_docs/.config.json`. Se não existir, conduza a entrevista mínima.
 3. Verifique `templates/documentation/scripts/extract_modules.py` e `extract_deps.py` acessíveis.
 
@@ -91,7 +91,7 @@ Se Python não estiver disponível, gere os JSONs lendo o código fonte direto v
    - Preencha marcadores: `<!-- TITLE -->` = "Arquitetura 3D", `<!-- PAGE_ID -->` = "arquitetura", `<!-- REVERSA_CATEGORY -->` = "diagram", `<!-- REVERSA_PRODUCER_AGENT -->` = "reversa-docs-mapper", `<!-- REVERSA_TEMPLATE -->` = "arquitetura", `<!-- VISUAL_STYLE -->` = (valor do config), `<!-- GENERATED_AT -->` = ISO-8601 atual.
    - **Deixe `<!-- NAV_LINKS -->` como está**. O Publisher backpatcha no final lendo `pagesGenerated`.
    - Coloque o `<canvas>` e o `<script>` Three.js dentro de `<!-- PAYLOAD -->`.
-   - Coloque `<script src="assets/vendor/three.min.js"></script>` + `<script src="assets/vendor/OrbitControls.js"></script>` em `<!-- HEAD_EXTRAS -->`. Essas libs são baixadas pela Fase 0 do orquestrador `/reversa-docs` (que executa o Passo 0 do Publisher antes do Mapper rodar). Em modo isolado, este agente executa o mesmo procedimento se `assets/vendor/` estiver vazio. Se rede falhar e libs ficarem ausentes, registre em `.state.json.vendorMissing` e gere placeholder de aviso em vez da página.
+   - Coloque `<script src="assets/vendor/three.min.js"></script>` + `<script src="assets/vendor/OrbitControls.js"></script>` em `<!-- HEAD_EXTRAS -->`. Essas libs são baixadas pela Fase 0 do orquestrador `/reversa-docs` (que executa o Passo 0 do Publisher antes do Mapper rodar). Em modo isolado, este agente executa o mesmo procedimento se `assets/vendor/` estiver vazio. Se rede falhar e libs ficarem ausentes, registre em `.main.json.vendorMissing` e gere placeholder de aviso em vez da página.
    - **NUNCA** use `fetch("assets/data/modules.json")`. O script inline lê `window.RV_DATA.modules` e `window.RV_DATA.deps` (injetado pelo `assets/js/data.js` que o Publisher gera). Páginas com `fetch()` local quebram quando o usuário abre via `file://` (CORS).
    - Use o template `templates/documentation/pages/arquitetura.html.tpl` como referência de estrutura do PAYLOAD.
 4. Adicione sidebar com `data-param` controlando: escala vertical, intensidade da luz, paleta. Use o helper `templates/documentation/assets/js/sidebar.js` (já incluso pelo viewer).
@@ -115,9 +115,9 @@ Se Python não estiver disponível, gere os JSONs lendo o código fonte direto v
 4. Renderize side-by-side usando `templates/documentation/pages/topologia.html.tpl`. HTML manual ou D3 hierárquico, depende da complexidade.
 5. Salve em `_reversa_docs/topologia.html`.
 
-### 5. Atualizar `.state.json`
+### 5. Atualizar `.main.json`
 
-Após cada página gerada, atualize `_reversa_docs/.state.json`:
+Após cada página gerada, atualize `_reversa_docs/.main.json`:
 - Adicione `cartographer` (mapper) ao array `completedAgents` ao final.
 - Para cada página gerada: adicione `{status: "created", agent: "reversa-docs-mapper", hash: sha256(conteudo)}` em `pages`.
 

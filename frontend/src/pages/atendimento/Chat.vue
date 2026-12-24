@@ -282,17 +282,17 @@ const carregarMensagens = async (isLoadMore = false) => {
   }
 }
 
-const onLoadMore = async state => {
+const onLoadMore = async main => {
   if (!hasMore.value || loading.value) {
-    state.complete()
+    main.complete()
     return
   }
   pageNumber.value++
   try {
     await carregarMensagens(true)
-    state.loaded()
+    main.loaded()
   } catch (e) {
-    state.error()
+    main.error()
   }
 }
 

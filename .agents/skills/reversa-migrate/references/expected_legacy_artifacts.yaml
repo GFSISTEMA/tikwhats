@@ -28,8 +28,8 @@ artifacts:
     kind: data_dictionary
     required: false
     minSchemaVersion: 1
-  - path: "state-machines.md"
-    kind: state_machines
+  - path: "main-machines.md"
+    kind: main_machines
     required: false
     minSchemaVersion: 1
   - path: "permissions.md"

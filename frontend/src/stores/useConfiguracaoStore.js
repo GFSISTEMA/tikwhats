@@ -3,7 +3,7 @@ import { AlterarConfiguracao, ListarConfiguracoes } from 'src/service/configurac
 import { notificarErro, notificarSucesso } from 'src/utils/helpersNotifications'
 
 export const useConfiguracaoStore = defineStore('configuracao', {
-  state: () => ({
+  main: () => ({
     configuracoes: [],
     settings: {
       NotViewAssignedTickets: null,

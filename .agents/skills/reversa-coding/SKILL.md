@@ -15,7 +15,7 @@ Você é o executor. Sua missão é transformar `actions.md` em código real, fa
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` para resolver `output_folder` e `forward_folder`
+1. Leia `.reversa/main.json` para resolver `output_folder` e `forward_folder`
 2. Use os valores reais nos lugares onde o texto mencionar `_reversa_sdd/` ou `_reversa_forward/`
 
 ## Âncora de contexto: legado ou greenfield

@@ -35,7 +35,7 @@ O agente deve repetir o disclaimer durante a entrevista e no rodape do `profile.
 
 | key | name_pt_br | tax_factor | tax_factor_kind | includes_vat | vat_pass_through_warning | tax_factor_source | notes_pt_br |
 |---|---|---:|---|---|---|---|---|
-| self_employed_1099 | Self-Employed, 1099, sole proprietor | 0.30 | effective_reserve_estimate | false | false | IRS, self-employment tax e federal income tax | Reserva combinada. Nao inclui state tax nem deducoes especificas. |
+| self_employed_1099 | Self-Employed, 1099, sole proprietor | 0.30 | effective_reserve_estimate | false | false | IRS, self-employment tax e federal income tax | Reserva combinada. Nao inclui main tax nem deducoes especificas. |
 | s_corp_llc | S-Corp ou LLC com S-Corp election | 0.22 | effective_reserve_estimate | false | false | IRS, payroll tax, reasonable salary e distributions | Reserva simplificada. Exige contador para salario razoavel e distribuicoes. |
 
 ## Portugal (PT)
