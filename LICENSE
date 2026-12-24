@@ -1,0 +1,70 @@
+LICENÇA PÚBLICA GERAL AFFERO GNU
+Versão 3, 19 de novembro de 2007
+
+Copyright © 2007 Free Software Foundation, Inc. <https://fsf.org/>
+A cópia e distribuição literal deste documento de licença são permitidas a qualquer pessoa, mas não é permitida a sua alteração.
+
+### PREÂMBULO
+
+A Licença Pública Geral Affero GNU é uma licença livre e com "copyleft" para software e outros tipos de trabalhos, especificamente projetada para garantir a cooperação com a comunidade no caso de software executado em servidores de rede.
+
+As licenças para a maioria dos softwares e outros trabalhos práticos são projetadas para tirar sua liberdade de compartilhá-los e alterá-los. Em contraste, nossas licenças públicas gerais destinam-se a garantir a sua liberdade de compartilhar e alterar todas as versões de um programa – para garantir que ele permaneça software livre para todos os seus usuários.
+
+Quando falamos de software livre, estamos nos referindo à liberdade, não ao preço. Nouras Licenças Públicas Gerais são projetadas para garantir que você tenha a liberdade de distribuir cópias de software livre (e cobrar por elas, se desejar), que você receba o código-fonte ou possa obtê-lo se desejar, que você possa alterar o software ou usar partes dele em novos programas livres, e que você saiba que pode fazer essas coisas.
+
+Desenvolvedores que usam nossas licenças protegem seus direitos com dois passos: (1) afirmam o copyright do software e (2) oferecem-lhe esta Licença, dando-lhe permissão legal para copiar, distribuir e/ou modificá-lo.
+
+Um problema secundário mas importante é que, se você rodar um programa em um servidor de rede, os usuários desse servidor podem nunca receber o código-fonte desse programa. A Licença Pública Geral Affero GNU foi escrita especificamente para garantir que, nesses casos, o código-fonte modificado esteja disponível para a comunidade. Se você modificar o programa e permitir que usuários remotos interajam com ele através de uma rede, sua versão deve oferecer o acesso ao código-fonte.
+
+### TERMOS E CONDIÇÕES
+
+0. Definições.
+
+"Esta Licença" refere-se à versão 3 da Licença Pública Geral Affero GNU.
+
+"Copyright" também significa leis semelhantes ao copyright que se aplicam a outros tipos de trabalhos, tais como máscaras de semicondutores.
+
+"O Programa" refere-se a qualquer trabalho licenciável sob esta Licença. Cada licenciado é endereçado como "você". "Licenciados" e "destinatários" podem ser indivíduos ou organizações.
+
+Modificar um trabalho significa copiar ou adaptar todo ou parte do trabalho de uma forma que exija permissão de copyright, que não seja a criação de uma cópia exata. O trabalho resultante é chamado de "versão modificada" do trabalho anterior ou um trabalho "baseado no" trabalho anterior.
+
+Um "trabalho coberto" significa tanto o Programa não modificado quanto os trabalhos baseados no Programa.
+
+Propagar um trabalho significa fazer qualquer coisa com ele que, sem permissão, o tornaria direta ou secundariamente responsável por infração sob a lei de copyright aplicável, exceto executá-lo em um computador ou modificar uma cópia privada. Propagação inclui cópia, distribuição (com ou sem modificação), disponibilização ao público e, em alguns países, também outras atividades.
+
+Transferir um trabalho significa qualquer tipo de propagação que permita a outras partes fazer ou receber cópias. A mera interação com um usuário através de uma rede de computadores, sem transferência de uma cópia, não é transferência.
+
+1. Código-fonte.
+
+O "código-fonte" de um trabalho significa a forma preferencial do trabalho para fazer modificações nele. "Código objeto" significa qualquer forma não-fonte de um trabalho.
+
+2. Permissões Básicas.
+
+Todos os direitos concedidos sob esta Licença são concedidos pelo prazo do copyright sobre o Programa e são irrevogáveis, desde que as condições declaradas sejam cumpridas. Esta Licença afirma explicitamente sua permissão ilimitada para executar o Programa não modificado.
+
+3. Proteção dos Direitos Legais dos Usuários Contra Leis Anti-Evasão.
+
+Nenhum trabalho coberto será considerado parte de uma medida tecnológica eficaz sob qualquer lei aplicável que cumpra as obrigações do artigo 11 do tratado de copyright da OMPI adotado em 20 de dezembro de 1996, ou leis semelhantes que proíbam ou restrinjam a evasão de tais medidas.
+
+4. Transferência de Cópias Literais.
+
+Você pode transferir cópias literais do código-fonte do Programa à medida que o recebe, em qualquer meio, desde que publique de forma conspícua e apropriada em cada cópia um aviso de copyright apropriado; mantenha intactos todos os avisos que se referem a esta Licença e a quaisquer termos não permissivos adicionados de acordo com a seção 7; mantenha intactos todos os avisos da ausência de qualquer garantia; e forneça a todos os destinatários uma cópia desta Licença junto com o Programa.
+
+5. Transferência de Versões Modificadas da Fonte.
+
+Você pode transferir um trabalho baseado no Programa, ou as modificações para produzi-lo a partir do Programa, na forma de código-fonte sob os termos da seção 4, desde que você também cumpra todas estas condições:
+
+a) O trabalho deve conter avisos proeminentes afirmando que você o modificou e dando uma data relevante.
+b) O trabalho deve conter avisos proeminentes afirmando que ele é liberado sob esta Licença e quaisquer condições adicionadas sob a seção 7.
+c) Você deve licenciar o trabalho inteiro, como um todo, sob esta Licença para qualquer um que venha a possuir uma cópia.
+
+6. Transferência de Formas Não-Fonte.
+
+Você pode transferir um trabalho coberto na forma de código objeto sob os termos das seções 4 e 5, desde que você também transfira o Código-fonte Correspondente legível por máquina sob os termos desta Licença.
+
+13. Interação Remota de Rede; Uso com a Licença Pública Geral GNU.
+
+Não obstante qualquer outra disposição desta Licença, se você modificar o Programa, sua versão modificada deve oferecer proeminentemente a todos os usuários que interagem com ela remotamente através de uma rede (se a sua versão permitir tal interação) a oportunidade de receber o Código-fonte Correspondente de sua versão através do download do código de um servidor de rede, sem custo (exceto pelo custo razoável de gerar tal transmissão do código-fonte).
+
+---
+*(Este arquivo contém as partes principais da tradução brasileira da licença AGPLv3. Referencie a versão original em inglês para fins legais definitivos.)*

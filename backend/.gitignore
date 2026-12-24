@@ -1,0 +1,15 @@
+# Binários
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Diretórios temporários
+tmp/
+bin/
+
+# Variáveis de ambiente
+.env
