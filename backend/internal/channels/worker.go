@@ -592,8 +592,18 @@ func (w *WhatsmeowWorker) handleMissedCallAppState(channel *Whatsapp, client *wh
 	if channel == nil || client == nil || w == nil || w.db == nil {
 		return
 	}
-	caller, callID, ok := missedCallReplyTarget(appStateCallLogRecord(evt))
+	if evt == nil || len(evt.Index) == 0 || evt.Index[0] != appstate.IndexCallLog {
+		return
+	}
+	record := appStateCallLogRecord(evt)
+	if record == nil {
+		log.Printf("[CALLLOG-TRACE] Canal %d recebeu call_log sem registro de chamada.", channel.ID)
+		return
+	}
+	log.Printf("[CALLLOG-TRACE] Canal %d recebeu call_log: result=%s incoming=%t.", channel.ID, record.GetCallResult().String(), record.GetIsIncoming())
+	caller, callID, ok := missedCallReplyTarget(record)
 	if !ok {
+		log.Printf("[CALLLOG-TRACE] Canal %d: registro não atende critérios de chamada recebida perdida.", channel.ID)
 		return
 	}
 
