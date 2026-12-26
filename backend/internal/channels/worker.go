@@ -14,7 +14,9 @@ import (
 	"github.com/google/uuid"
 	_ "github.com/lib/pq"
 	"go.mau.fi/whatsmeow"
+	"go.mau.fi/whatsmeow/appstate"
 	"go.mau.fi/whatsmeow/proto/waE2E"
+	"go.mau.fi/whatsmeow/proto/waSyncAction"
 	"go.mau.fi/whatsmeow/store"
 	"go.mau.fi/whatsmeow/store/sqlstore"
 	"go.mau.fi/whatsmeow/types"
@@ -67,6 +69,42 @@ func callOfferAlreadyEnded(offer *events.CallOffer) bool {
 	return ended == "1" || strings.EqualFold(ended, "true") || attrs.OptionalString("terminate_reason") != ""
 }
 
+func appStateCallLogRecord(evt *events.AppState) *waSyncAction.CallLogRecord {
+	if evt == nil || len(evt.Index) == 0 || evt.Index[0] != appstate.IndexCallLog || evt.SyncActionValue == nil {
+		return nil
+	}
+	action := evt.SyncActionValue.GetCallLogAction()
+	if action == nil {
+		return nil
+	}
+	return action.GetCallLogRecord()
+}
+
+func missedCallReplyTarget(record *waSyncAction.CallLogRecord) (types.JID, string, bool) {
+	if record == nil || !record.GetIsIncoming() || record.GetCallResult() != waSyncAction.CallLogRecord_MISSED {
+		return types.JID{}, "", false
+	}
+	callID := strings.TrimSpace(record.GetCallID())
+	callerText := strings.TrimSpace(record.GetCallCreatorJID())
+	if callID == "" || callerText == "" {
+		return types.JID{}, "", false
+	}
+	caller, err := types.ParseJID(callerText)
+	if err != nil || caller.IsEmpty() {
+		return types.JID{}, "", false
+	}
+	return caller, callID, true
+}
+
+func claimMissedCallReply(seen *sync.Map, channelID uint, callID string) bool {
+	if seen == nil || channelID == 0 || strings.TrimSpace(callID) == "" {
+		return false
+	}
+	key := fmt.Sprintf("%d:%s", channelID, callID)
+	_, loaded := seen.LoadOrStore(key, struct{}{})
+	return !loaded
+}
+
 func rejectCallAndNotify(
 	ctx context.Context,
 	caller types.JID,
@@ -113,14 +151,15 @@ func syncWhatsAppClientVersion() {
 }
 
 type WhatsmeowWorker struct {
-	repo           Repository
-	clients        map[uint]*whatsmeow.Client
-	clientsMutex   sync.RWMutex
-	channelLocks   sync.Map // Mutex granular por channelID para evitar contenção global em chamadas I/O
-	ticketLocks    sync.Map // Mutex granular por tenantID:contactID para evitar condição de corrida de tickets
-	storeContainer *sqlstore.Container
-	wsHub          *WsHub
-	db             *gorm.DB
+	repo              Repository
+	clients           map[uint]*whatsmeow.Client
+	clientsMutex      sync.RWMutex
+	channelLocks      sync.Map // Mutex granular por channelID para evitar contenção global em chamadas I/O
+	ticketLocks       sync.Map // Mutex granular por tenantID:contactID para evitar condição de corrida de tickets
+	missedCallReplies sync.Map
+	storeContainer    *sqlstore.Container
+	wsHub             *WsHub
+	db                *gorm.DB
 }
 
 func NewWhatsmeowWorker(repo Repository, dbURI string, wsHub *WsHub, db *gorm.DB) (Worker, error) {
@@ -325,6 +364,8 @@ func (w *WhatsmeowWorker) eventHandler(channel *Whatsapp, eventClient *whatsmeow
 	switch v := evt.(type) {
 	case *events.Message:
 		w.handleIncomingMessage(channel, v)
+	case *events.AppState:
+		go w.handleMissedCallAppState(channel, eventClient, v)
 
 	case *events.PairSuccess:
 		log.Printf("[Canal %d] QR Code pareado com sucesso!", channel.ID)
@@ -545,6 +586,60 @@ func (w *WhatsmeowWorker) handleIncomingCall(channel *Whatsapp, client *whatsmeo
 		return
 	}
 	log.Printf("[Canal %d] Chamada recusada e mensagem automática enviada.", channel.ID)
+}
+
+func (w *WhatsmeowWorker) handleMissedCallAppState(channel *Whatsapp, client *whatsmeow.Client, evt *events.AppState) {
+	if channel == nil || client == nil || w == nil || w.db == nil {
+		return
+	}
+	caller, callID, ok := missedCallReplyTarget(appStateCallLogRecord(evt))
+	if !ok {
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	var rows []struct {
+		Key   string
+		Value string
+	}
+	err := w.db.WithContext(ctx).
+		Table("Settings").
+		Select("key", "value").
+		Where("tenant_id = ? AND key IN ?", channel.TenantID, []string{"rejectCalls", "callRejectMessage"}).
+		Find(&rows).Error
+	if err != nil {
+		log.Printf("[Canal %d] Falha ao carregar configuração para resposta à chamada perdida: %v", channel.ID, err)
+		return
+	}
+
+	var enabled bool
+	message := ""
+	for _, row := range rows {
+		switch row.Key {
+		case "rejectCalls":
+			enabled = callRejectionEnabled(row.Value)
+		case "callRejectMessage":
+			message = strings.TrimSpace(row.Value)
+		}
+	}
+	if !enabled {
+		return
+	}
+	if message == "" {
+		message = defaultCallRejectMessage
+	}
+	if !claimMissedCallReply(&w.missedCallReplies, channel.ID, callID) {
+		return
+	}
+
+	_, err = client.SendMessage(ctx, caller, &waE2E.Message{Conversation: proto.String(message)})
+	if err != nil {
+		w.missedCallReplies.Delete(fmt.Sprintf("%d:%s", channel.ID, callID))
+		log.Printf("[Canal %d] Falha ao enviar mensagem após chamada perdida: %v", channel.ID, err)
+		return
+	}
+	log.Printf("[Canal %d] Mensagem automática enviada após chamada perdida registrada; a ligação já havia terminado.", channel.ID)
 }
 
 // extractMessageBody extrai texto amigável ou identificação de mídia da mensagem
