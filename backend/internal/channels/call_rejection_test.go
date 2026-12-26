@@ -164,3 +164,42 @@ func TestDispatchCallOfferIgnoresUnrelatedEvents(t *testing.T) {
 		t.Fatal("call handler ran for an unrelated event")
 	}
 }
+
+func TestDispatchCallOfferHandlesUnknownRawCallOffer(t *testing.T) {
+	creator := types.JID{User: "caller", Server: "s.whatsapp.net"}
+	root := &waBinary.Node{
+		Tag:   "call",
+		Attrs: waBinary.Attrs{"from": types.JID{User: "caller-device", Server: "s.whatsapp.net"}},
+		Content: []waBinary.Node{{
+			Tag:   "offer",
+			Attrs: waBinary.Attrs{"call-creator": creator, "call-id": "raw-offer-1"},
+		}},
+	}
+	evt := &events.UnknownCallEvent{Node: root}
+	called := false
+	if !dispatchCallOffer(evt, func(offer *events.CallOffer) {
+		called = true
+		if offer.CallCreator != creator || offer.CallID != "raw-offer-1" {
+			t.Fatalf("decoded offer = creator %s / id %q", offer.CallCreator, offer.CallID)
+		}
+	}) {
+		t.Fatal("unknown raw call/offer node was not dispatched")
+	}
+	if !called {
+		t.Fatal("call handler was not called for unknown raw offer")
+	}
+}
+
+func TestDispatchCallOfferIgnoresUnknownNonOfferCallNode(t *testing.T) {
+	root := &waBinary.Node{
+		Tag:     "call",
+		Content: []waBinary.Node{{Tag: "terminate", Attrs: waBinary.Attrs{"call-id": "ended"}}},
+	}
+	called := false
+	if dispatchCallOffer(&events.UnknownCallEvent{Node: root}, func(*events.CallOffer) { called = true }) {
+		t.Fatal("non-offer call node was treated as incoming call offer")
+	}
+	if called {
+		t.Fatal("handler ran for non-offer call node")
+	}
+}

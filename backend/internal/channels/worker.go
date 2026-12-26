@@ -356,6 +356,8 @@ func dispatchCallOffer(evt interface{}, handler func(*events.CallOffer)) bool {
 		offer = call
 	case *events.CallOfferNotice:
 		offer = &events.CallOffer{BasicCallMeta: call.BasicCallMeta, Data: call.Data}
+	case *events.UnknownCallEvent:
+		offer = callOfferFromUnknownEvent(call)
 	default:
 		return false
 	}
@@ -364,6 +366,42 @@ func dispatchCallOffer(evt interface{}, handler func(*events.CallOffer)) bool {
 	}
 	handler(offer)
 	return true
+}
+
+func callOfferFromUnknownEvent(evt *events.UnknownCallEvent) *events.CallOffer {
+	if evt == nil || evt.Node == nil || evt.Node.Tag != "call" {
+		return nil
+	}
+	children := evt.Node.GetChildren()
+	rootAttrs := evt.Node.AttrGetter()
+	for i := range children {
+		child := &children[i]
+		if child.Tag != "offer" && child.Tag != "offer_notice" {
+			continue
+		}
+		childAttrs := child.AttrGetter()
+		meta := types.BasicCallMeta{
+			From:        rootAttrs.JID("from"),
+			Timestamp:   rootAttrs.UnixTime("t"),
+			CallCreator: childAttrs.JID("call-creator"),
+			CallID:      childAttrs.String("call-id"),
+			GroupJID:    childAttrs.OptionalJIDOrEmpty("group-jid"),
+		}
+		if meta.CallCreator.Server == types.HiddenUserServer {
+			meta.CallCreatorAlt = childAttrs.OptionalJIDOrEmpty("caller_pn")
+		} else {
+			meta.CallCreatorAlt = childAttrs.OptionalJIDOrEmpty("caller_lid")
+		}
+		return &events.CallOffer{
+			BasicCallMeta: meta,
+			CallRemoteMeta: types.CallRemoteMeta{
+				RemotePlatform: rootAttrs.String("platform"),
+				RemoteVersion:  rootAttrs.String("version"),
+			},
+			Data: child,
+		}
+	}
+	return nil
 }
 
 func (w *WhatsmeowWorker) eventHandler(channel *Whatsapp, eventClient *whatsmeow.Client, evt interface{}) {
@@ -378,6 +416,14 @@ func (w *WhatsmeowWorker) eventHandler(channel *Whatsapp, eventClient *whatsmeow
 		w.handleIncomingMessage(channel, v)
 	case *events.AppState:
 		go w.handleMissedCallAppState(channel, eventClient, v)
+	case *events.UnknownCallEvent:
+		if v.Node != nil && v.Node.Tag == "call" {
+			var childTags []string
+			for _, child := range v.Node.GetChildren() {
+				childTags = append(childTags, child.Tag)
+			}
+			log.Printf("[CALL-EVENT-TRACE] Canal %d recebeu nó call não reconhecido; child_tags=%v.", channel.ID, childTags)
+		}
 
 	case *events.PairSuccess:
 		log.Printf("[Canal %d] QR Code pareado com sucesso!", channel.ID)
