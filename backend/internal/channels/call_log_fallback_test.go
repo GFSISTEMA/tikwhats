@@ -3,6 +3,7 @@ package channels
 import (
 	"sync"
 	"testing"
+	"time"
 
 	"go.mau.fi/whatsmeow/appstate"
 	"go.mau.fi/whatsmeow/proto/waSyncAction"
@@ -81,5 +82,25 @@ func TestClaimMissedCallReplyIsPerChannelAndCallID(t *testing.T) {
 	}
 	if !claimMissedCallReply(&seen, 8, "call-7") {
 		t.Fatal("same call ID on another channel should be independent")
+	}
+}
+
+func TestCallLogRecordIsRecentRelativeToSessionStart(t *testing.T) {
+	startedAt := time.Date(2026, 12, 26, 15, 10, 0, 0, time.UTC)
+	newRecord := makeMissedCallRecord(waSyncAction.CallLogRecord_MISSED, true, "call-new", "123456@s.whatsapp.net")
+	newRecord.StartTime = proto.Int64(startedAt.Unix() + 1)
+	if !callLogRecordIsRecent(newRecord, startedAt) {
+		t.Fatal("missed call after session start should be eligible for reply")
+	}
+
+	oldRecord := makeMissedCallRecord(waSyncAction.CallLogRecord_MISSED, true, "call-old", "123456@s.whatsapp.net")
+	oldRecord.StartTime = proto.Int64(startedAt.Add(-time.Minute).Unix())
+	if callLogRecordIsRecent(oldRecord, startedAt) {
+		t.Fatal("historical call from full app-state sync must not trigger a reply")
+	}
+
+	missingTime := makeMissedCallRecord(waSyncAction.CallLogRecord_MISSED, true, "call-no-time", "123456@s.whatsapp.net")
+	if callLogRecordIsRecent(missingTime, startedAt) {
+		t.Fatal("call without a timestamp must not be treated as fresh")
 	}
 }

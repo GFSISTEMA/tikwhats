@@ -96,6 +96,14 @@ func missedCallReplyTarget(record *waSyncAction.CallLogRecord) (types.JID, strin
 	return caller, callID, true
 }
 
+func callLogRecordIsRecent(record *waSyncAction.CallLogRecord, sessionStartedAt time.Time) bool {
+	if record == nil || sessionStartedAt.IsZero() || record.GetStartTime() <= 0 {
+		return false
+	}
+	callStartedAt := time.Unix(record.GetStartTime(), 0)
+	return !callStartedAt.Before(sessionStartedAt.Add(-time.Second))
+}
+
 func claimMissedCallReply(seen *sync.Map, channelID uint, callID string) bool {
 	if seen == nil || channelID == 0 || strings.TrimSpace(callID) == "" {
 		return false
@@ -157,6 +165,7 @@ type WhatsmeowWorker struct {
 	channelLocks      sync.Map // Mutex granular por channelID para evitar contenção global em chamadas I/O
 	ticketLocks       sync.Map // Mutex granular por tenantID:contactID para evitar condição de corrida de tickets
 	missedCallReplies sync.Map
+	sessionStartedAt  sync.Map
 	storeContainer    *sqlstore.Container
 	wsHub             *WsHub
 	db                *gorm.DB
@@ -197,6 +206,7 @@ func (w *WhatsmeowWorker) StartSession(ctx context.Context, channelID uint, tena
 
 	if exists && client != nil {
 		if !client.IsConnected() {
+			w.sessionStartedAt.Store(channelID, time.Now())
 			_ = client.Connect()
 		}
 		return nil
@@ -231,10 +241,12 @@ func (w *WhatsmeowWorker) StartSession(ctx context.Context, channelID uint, tena
 
 	clientLog := waLog.Stdout(fmt.Sprintf("Client-%d", channelID), "INFO", true)
 	newClient := whatsmeow.NewClient(deviceStore, clientLog)
+	newClient.EmitAppStateEventsOnFullSync = true
 
 	newClient.AddEventHandler(func(evt interface{}) {
 		w.eventHandler(channel, newClient, evt)
 	})
+	w.sessionStartedAt.Store(channelID, time.Now())
 
 	if newClient.Store.ID == nil {
 		// Device não pareado, solicitando QR Code
@@ -369,6 +381,7 @@ func (w *WhatsmeowWorker) eventHandler(channel *Whatsapp, eventClient *whatsmeow
 
 	case *events.PairSuccess:
 		log.Printf("[Canal %d] QR Code pareado com sucesso!", channel.ID)
+		w.sessionStartedAt.Store(channel.ID, time.Now())
 		channel.Status = "PAIRING"
 		_ = w.repo.Update(context.Background(), channel)
 		w.wsHub.Broadcast(fmt.Sprintf("%d:whatsappSession", channel.TenantID), map[string]interface{}{
@@ -604,6 +617,12 @@ func (w *WhatsmeowWorker) handleMissedCallAppState(channel *Whatsapp, client *wh
 	caller, callID, ok := missedCallReplyTarget(record)
 	if !ok {
 		log.Printf("[CALLLOG-TRACE] Canal %d: registro não atende critérios de chamada recebida perdida.", channel.ID)
+		return
+	}
+	startedAtValue, exists := w.sessionStartedAt.Load(channel.ID)
+	startedAt, validType := startedAtValue.(time.Time)
+	if !exists || !validType || !callLogRecordIsRecent(record, startedAt) {
+		log.Printf("[CALLLOG-TRACE] Canal %d: chamada perdida antiga/sem horário da sessão; ignorada.", channel.ID)
 		return
 	}
 
