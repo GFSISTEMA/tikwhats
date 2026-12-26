@@ -298,11 +298,31 @@ func (w *WhatsmeowWorker) StopSession(channelID uint) error {
 	return nil
 }
 
-func (w *WhatsmeowWorker) eventHandler(channel *Whatsapp, eventClient *whatsmeow.Client, evt interface{}) {
-	switch v := evt.(type) {
+func dispatchCallOffer(evt interface{}, handler func(*events.CallOffer)) bool {
+	var offer *events.CallOffer
+	switch call := evt.(type) {
 	case *events.CallOffer:
-		go w.handleIncomingCall(channel, eventClient, v)
+		offer = call
+	case *events.CallOfferNotice:
+		offer = &events.CallOffer{BasicCallMeta: call.BasicCallMeta, Data: call.Data}
+	default:
+		return false
+	}
+	if offer == nil {
+		return false
+	}
+	handler(offer)
+	return true
+}
 
+func (w *WhatsmeowWorker) eventHandler(channel *Whatsapp, eventClient *whatsmeow.Client, evt interface{}) {
+	if dispatchCallOffer(evt, func(offer *events.CallOffer) {
+		w.handleIncomingCall(channel, eventClient, offer)
+	}) {
+		return
+	}
+
+	switch v := evt.(type) {
 	case *events.Message:
 		w.handleIncomingMessage(channel, v)
 

@@ -125,3 +125,42 @@ func TestCallOfferAlreadyEnded(t *testing.T) {
 		})
 	}
 }
+
+func TestDispatchCallOfferHandlesDirectAndNoticeSynchronously(t *testing.T) {
+	creator := types.JID{User: "caller", Server: "s.whatsapp.net"}
+	eventsToTest := []struct {
+		name string
+		evt  interface{}
+	}{
+		{name: "direct offer", evt: &events.CallOffer{BasicCallMeta: types.BasicCallMeta{CallCreator: creator, CallID: "direct-1"}}},
+		{name: "offer notice", evt: &events.CallOfferNotice{BasicCallMeta: types.BasicCallMeta{CallCreator: creator, CallID: "notice-1"}, Type: "group"}},
+	}
+	for _, test := range eventsToTest {
+		t.Run(test.name, func(t *testing.T) {
+			called := false
+			var got *events.CallOffer
+			if !dispatchCallOffer(test.evt, func(offer *events.CallOffer) {
+				called = true
+				got = offer
+			}) {
+				t.Fatal("event was not recognized as a call offer")
+			}
+			if !called {
+				t.Fatal("call handler was not called before dispatch returned")
+			}
+			if got == nil || got.CallID == "" || got.CallCreator != creator {
+				t.Fatalf("normalized offer missing call metadata: %#v", got)
+			}
+		})
+	}
+}
+
+func TestDispatchCallOfferIgnoresUnrelatedEvents(t *testing.T) {
+	called := false
+	if dispatchCallOffer(&events.Message{}, func(*events.CallOffer) { called = true }) {
+		t.Fatal("unrelated event was treated as a call offer")
+	}
+	if called {
+		t.Fatal("call handler ran for an unrelated event")
+	}
+}
