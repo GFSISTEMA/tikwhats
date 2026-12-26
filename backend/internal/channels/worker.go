@@ -40,6 +40,31 @@ type Worker interface {
 	AutoStartSessions(ctx context.Context)
 }
 
+const defaultCallRejectMessage = "As chamadas de voz e vídeo estão desabilitadas para este WhatsApp. Por favor, envie uma mensagem de texto."
+
+func callRejectionEnabled(value string) bool {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "enabled", "true", "1":
+		return true
+	default:
+		return false
+	}
+}
+
+func rejectCallAndNotify(
+	ctx context.Context,
+	caller types.JID,
+	callID string,
+	message string,
+	reject func(context.Context, types.JID, string) error,
+	send func(context.Context, types.JID, string) error,
+) error {
+	if err := reject(ctx, caller, callID); err != nil {
+		return err
+	}
+	return send(ctx, caller, message)
+}
+
 func updateWhatsAppClientVersionIfNewer(current, latest store.WAVersionContainer, set func(store.WAVersionContainer)) bool {
 	if latest.IsZero() || !current.LessThan(latest) {
 		return false
@@ -153,7 +178,7 @@ func (w *WhatsmeowWorker) StartSession(ctx context.Context, channelID uint, tena
 	newClient := whatsmeow.NewClient(deviceStore, clientLog)
 
 	newClient.AddEventHandler(func(evt interface{}) {
-		w.eventHandler(channel, evt)
+		w.eventHandler(channel, newClient, evt)
 	})
 
 	if newClient.Store.ID == nil {
@@ -257,8 +282,11 @@ func (w *WhatsmeowWorker) StopSession(channelID uint) error {
 	return nil
 }
 
-func (w *WhatsmeowWorker) eventHandler(channel *Whatsapp, evt interface{}) {
+func (w *WhatsmeowWorker) eventHandler(channel *Whatsapp, eventClient *whatsmeow.Client, evt interface{}) {
 	switch v := evt.(type) {
+	case *events.CallOffer:
+		go w.handleIncomingCall(channel, eventClient, v)
+
 	case *events.Message:
 		w.handleIncomingMessage(channel, v)
 
@@ -413,6 +441,63 @@ func (w *WhatsmeowWorker) eventHandler(channel *Whatsapp, evt interface{}) {
 			}
 		}
 	}
+}
+
+func (w *WhatsmeowWorker) handleIncomingCall(channel *Whatsapp, client *whatsmeow.Client, offer *events.CallOffer) {
+	if channel == nil || client == nil || offer == nil || w.db == nil {
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	var rows []struct {
+		Key   string
+		Value string
+	}
+	err := w.db.WithContext(ctx).
+		Table("Settings").
+		Select("key", "value").
+		Where("tenant_id = ? AND key IN ?", channel.TenantID, []string{"rejectCalls", "callRejectMessage"}).
+		Find(&rows).Error
+	if err != nil {
+		log.Printf("[Canal %d] Falha ao carregar configuração de recusa de chamadas: %v", channel.ID, err)
+		return
+	}
+
+	var enabled bool
+	message := ""
+	for _, row := range rows {
+		switch row.Key {
+		case "rejectCalls":
+			enabled = callRejectionEnabled(row.Value)
+		case "callRejectMessage":
+			message = strings.TrimSpace(row.Value)
+		}
+	}
+	if !enabled {
+		return
+	}
+	if message == "" {
+		message = defaultCallRejectMessage
+	}
+
+	err = rejectCallAndNotify(
+		ctx,
+		offer.From,
+		offer.CallID,
+		message,
+		client.RejectCall,
+		func(ctx context.Context, to types.JID, text string) error {
+			_, sendErr := client.SendMessage(ctx, to, &waE2E.Message{Conversation: proto.String(text)})
+			return sendErr
+		},
+	)
+	if err != nil {
+		log.Printf("[Canal %d] Falha ao recusar chamada ou enviar mensagem automática: %v", channel.ID, err)
+		return
+	}
+	log.Printf("[Canal %d] Chamada recusada e mensagem automática enviada.", channel.ID)
 }
 
 // extractMessageBody extrai texto amigável ou identificação de mídia da mensagem
