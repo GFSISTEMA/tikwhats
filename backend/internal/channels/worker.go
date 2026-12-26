@@ -51,6 +51,22 @@ func callRejectionEnabled(value string) bool {
 	}
 }
 
+func callOfferRejectTarget(offer *events.CallOffer) (types.JID, bool) {
+	if offer == nil || offer.CallCreator.IsEmpty() || strings.TrimSpace(offer.CallID) == "" {
+		return types.JID{}, false
+	}
+	return offer.CallCreator, true
+}
+
+func callOfferAlreadyEnded(offer *events.CallOffer) bool {
+	if offer == nil || offer.Data == nil {
+		return false
+	}
+	attrs := offer.Data.AttrGetter()
+	ended := attrs.OptionalString("is_call_ended")
+	return ended == "1" || strings.EqualFold(ended, "true") || attrs.OptionalString("terminate_reason") != ""
+}
+
 func rejectCallAndNotify(
 	ctx context.Context,
 	caller types.JID,
@@ -448,6 +464,17 @@ func (w *WhatsmeowWorker) handleIncomingCall(channel *Whatsapp, client *whatsmeo
 		return
 	}
 
+	log.Printf("[Canal %d] Evento de chamada recebido.", channel.ID)
+	if callOfferAlreadyEnded(offer) {
+		log.Printf("[Canal %d] Oferta de chamada já encerrada; ignorada.", channel.ID)
+		return
+	}
+	caller, validOffer := callOfferRejectTarget(offer)
+	if !validOffer {
+		log.Printf("[Canal %d] Oferta de chamada sem CallCreator ou CallID válido; ignorada.", channel.ID)
+		return
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
@@ -484,7 +511,7 @@ func (w *WhatsmeowWorker) handleIncomingCall(channel *Whatsapp, client *whatsmeo
 
 	err = rejectCallAndNotify(
 		ctx,
-		offer.From,
+		caller,
 		offer.CallID,
 		message,
 		client.RejectCall,
@@ -1442,5 +1469,3 @@ func (w *WhatsmeowWorker) SendPoll(ctx context.Context, channelID uint, toJID st
 	}
 	return resp.ID, nil
 }
-
-

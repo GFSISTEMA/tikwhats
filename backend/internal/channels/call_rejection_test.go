@@ -6,7 +6,9 @@ import (
 	"reflect"
 	"testing"
 
+	waBinary "go.mau.fi/whatsmeow/binary"
 	"go.mau.fi/whatsmeow/types"
+	"go.mau.fi/whatsmeow/types/events"
 )
 
 func TestCallRejectionEnabled(t *testing.T) {
@@ -63,5 +65,63 @@ func TestRejectCallAndNotifyDoesNotSendWhenRejectFails(t *testing.T) {
 	}
 	if sent {
 		t.Fatal("message sent even though rejecting the call failed")
+	}
+}
+
+func TestCallOfferRejectTargetUsesCallCreator(t *testing.T) {
+	from := types.JID{User: "caller-device", Server: "s.whatsapp.net"}
+	creator := types.JID{User: "caller", Server: "s.whatsapp.net"}
+	offer := &events.CallOffer{BasicCallMeta: types.BasicCallMeta{
+		From:        from,
+		CallCreator: creator,
+		CallID:      "call-3",
+	}}
+
+	got, ok := callOfferRejectTarget(offer)
+	if !ok {
+		t.Fatal("expected a valid call rejection target")
+	}
+	if got != creator {
+		t.Fatalf("reject target = %s, want CallCreator %s (not From %s)", got, creator, from)
+	}
+}
+
+func TestCallOfferRejectTargetRequiresCreatorAndCallID(t *testing.T) {
+	validFrom := types.JID{User: "caller", Server: "s.whatsapp.net"}
+	tests := []struct {
+		name  string
+		offer *events.CallOffer
+	}{
+		{name: "nil offer"},
+		{name: "missing creator", offer: &events.CallOffer{BasicCallMeta: types.BasicCallMeta{From: validFrom, CallID: "call-4"}}},
+		{name: "missing call id", offer: &events.CallOffer{BasicCallMeta: types.BasicCallMeta{CallCreator: validFrom}}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if _, ok := callOfferRejectTarget(test.offer); ok {
+				t.Fatal("expected invalid offer to have no reject target")
+			}
+		})
+	}
+}
+
+func TestCallOfferAlreadyEnded(t *testing.T) {
+	tests := []struct {
+		name string
+		data *waBinary.Node
+		want bool
+	}{
+		{name: "nil data"},
+		{name: "active offer", data: &waBinary.Node{Tag: "offer", Attrs: waBinary.Attrs{}}, want: false},
+		{name: "ended flag", data: &waBinary.Node{Tag: "offer", Attrs: waBinary.Attrs{"is_call_ended": "1"}}, want: true},
+		{name: "termination reason", data: &waBinary.Node{Tag: "offer", Attrs: waBinary.Attrs{"terminate_reason": "timeout"}}, want: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			offer := &events.CallOffer{Data: test.data}
+			if got := callOfferAlreadyEnded(offer); got != test.want {
+				t.Fatalf("callOfferAlreadyEnded() = %v, want %v", got, test.want)
+			}
+		})
 	}
 }
