@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -39,6 +40,37 @@ type Worker interface {
 	AutoStartSessions(ctx context.Context)
 }
 
+func updateWhatsAppClientVersionIfNewer(current, latest store.WAVersionContainer, set func(store.WAVersionContainer)) bool {
+	if latest.IsZero() || !current.LessThan(latest) {
+		return false
+	}
+	set(latest)
+	return true
+}
+
+// syncWhatsAppClientVersion runs once during worker construction, before any
+// device/client can connect. It deliberately avoids a periodic updater because
+// changing the package-global version while a login is in progress can race.
+func syncWhatsAppClientVersion() {
+	client := &http.Client{Timeout: 10 * time.Second}
+	latest, err := whatsmeow.GetLatestVersion(context.Background(), client)
+	if err != nil {
+		log.Printf("[WhatsmeowWorker] Não foi possível consultar a versão web atual; mantendo a versão embutida: %v", err)
+		return
+	}
+	if latest == nil || latest.IsZero() {
+		log.Printf("[WhatsmeowWorker] Consulta de versão web retornou uma versão vazia; mantendo a versão embutida")
+		return
+	}
+
+	current := store.GetWAVersion()
+	if updateWhatsAppClientVersionIfNewer(current, *latest, store.SetWAVersion) {
+		log.Printf("[WhatsmeowWorker] Versão do cliente WhatsApp atualizada antes das sessões: %s -> %s", current, *latest)
+	} else {
+		log.Printf("[WhatsmeowWorker] Versão do cliente WhatsApp já está atual: %s", current)
+	}
+}
+
 type WhatsmeowWorker struct {
 	repo           Repository
 	clients        map[uint]*whatsmeow.Client
@@ -51,6 +83,9 @@ type WhatsmeowWorker struct {
 }
 
 func NewWhatsmeowWorker(repo Repository, dbURI string, wsHub *WsHub, db *gorm.DB) (Worker, error) {
+	// Actualiza antes de AutoStartSessions ou qualquer tentativa de conexão.
+	syncWhatsAppClientVersion()
+
 	// A engine Whatsmeow usa SQLStore puro (compatível com driver Postgres nativo ou SQLite)
 	dbLog := waLog.Stdout("Database", "DEBUG", true)
 
