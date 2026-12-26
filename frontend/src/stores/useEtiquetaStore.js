@@ -3,7 +3,7 @@ import { AlterarEtiqueta, CriarEtiqueta, DeletarEtiqueta, ListarEtiquetas } from
 import { notificarErro } from 'src/utils/helpersNotifications'
 
 export const useEtiquetaStore = defineStore('etiquetas', {
-  main: () => ({
+  state: () => ({
     etiquetas: [],
     loading: false
   }),

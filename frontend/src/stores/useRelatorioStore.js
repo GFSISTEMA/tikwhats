@@ -11,7 +11,7 @@ import {
 } from 'src/service/estatisticas'
 
 export const useRelatorioStore = defineStore('relatorios', {
-    main: () => ({
+    state: () => ({
         dadosResumo: [],
         ticketsQueue: [],
         ticketsChannels: [],

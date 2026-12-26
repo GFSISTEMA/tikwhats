@@ -14,7 +14,7 @@ import {
 import { notificarErro, notificarSucesso } from 'src/utils/helpersNotifications'
 
 export const useAutoRespostaStore = defineStore('autoResposta', {
-  main: () => ({
+  state: () => ({
     autoRespostas: [],
     loading: false
   }),

@@ -24,10 +24,11 @@ import {
 // =============================================================================
 
 const OTEL_ENABLED = process.env.VITE_OTEL_ENABLED !== 'false';
+const API_URL = (process.env.VUE_URL_API || 'http://localhost:8082').replace(/\/+$/, '');
+const API_HOST = new URL(API_URL).host.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const API_URL_PATTERN = new RegExp(`^https?://${API_HOST}(?:/|$)`);
 const OTLP_ENDPOINT = process.env.VITE_OTEL_EXPORTER_OTLP_ENDPOINT ||
-    (process.env.NODE_ENV === 'production'
-        ? 'https://backend.autotick.com.br/otel/v1/traces'
-        : 'http://localhost:4318/v1/traces');
+    `${API_URL}/otel/v1/traces`;
 const SERVICE_NAME = 'tiktickets-frontend-vue3';
 const DEPLOYMENT_ENV = process.env.NODE_ENV || 'development';
 
@@ -64,13 +65,13 @@ if (OTEL_ENABLED) {
             new FetchInstrumentation({
                 propagateTraceHeaderCorsUrls: [
                     /localhost:3100/, // Backend dev
-                    /autotick.com.br/, // Backend prod
+                    API_URL_PATTERN,
                 ],
             }),
             new XMLHttpRequestInstrumentation({
                 propagateTraceHeaderCorsUrls: [
                     /localhost:3100/,
-                    /autotick.com.br/,
+                    API_URL_PATTERN,
                 ],
             }),
         ],

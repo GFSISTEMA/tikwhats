@@ -9,7 +9,7 @@ import {
 } from 'src/service/user'
 
 export const useUsuarioStore = defineStore('usuarios', {
-  main: () => ({
+  state: () => ({
     usuarios: [],
     usersApp: []
   }),

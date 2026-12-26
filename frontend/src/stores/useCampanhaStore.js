@@ -14,7 +14,7 @@ import {
 import { notificarErro } from 'src/utils/helpersNotifications'
 
 export const useCampanhaStore = defineStore('campanha', {
-  main: () => ({
+  state: () => ({
     campanhas: [],
     loading: false,
     filtros: {

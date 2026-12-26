@@ -3,7 +3,7 @@ import { AlterarFila, CriarFila, DeletarFila, ListarFilas } from 'src/service/fi
 import { notificarErro } from 'src/utils/helpersNotifications'
 
 export const useFilaStore = defineStore('fila', {
-  main: () => ({
+  state: () => ({
     filas: [],
     loading: false
   }),
