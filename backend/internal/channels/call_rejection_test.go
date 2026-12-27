@@ -86,6 +86,24 @@ func TestCallOfferRejectTargetUsesCallCreator(t *testing.T) {
 	}
 }
 
+func TestCallOfferRejectTargetPrefersPhoneNumberForLIDCreator(t *testing.T) {
+	lid := types.JID{User: "12345", Server: types.HiddenUserServer}
+	pn := types.JID{User: "15551234567", Server: types.DefaultUserServer}
+	offer := &events.CallOffer{BasicCallMeta: types.BasicCallMeta{
+		CallCreator:    lid,
+		CallCreatorAlt: pn,
+		CallID:         "call-lid-1",
+	}}
+
+	got, ok := callOfferRejectTarget(offer)
+	if !ok {
+		t.Fatal("expected LID offer with PN alternate to have a valid reject target")
+	}
+	if got != pn {
+		t.Fatalf("reject target = %s, want alternate PN %s", got, pn)
+	}
+}
+
 func TestCallOfferRejectTargetRequiresCreatorAndCallID(t *testing.T) {
 	validFrom := types.JID{User: "caller", Server: "s.whatsapp.net"}
 	tests := []struct {

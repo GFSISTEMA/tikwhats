@@ -57,7 +57,11 @@ func callOfferRejectTarget(offer *events.CallOffer) (types.JID, bool) {
 	if offer == nil || offer.CallCreator.IsEmpty() || strings.TrimSpace(offer.CallID) == "" {
 		return types.JID{}, false
 	}
-	return offer.CallCreator, true
+	caller := offer.CallCreator
+	if caller.Server == types.HiddenUserServer && offer.CallCreatorAlt.Server == types.DefaultUserServer {
+		caller = offer.CallCreatorAlt
+	}
+	return caller, true
 }
 
 func callOfferAlreadyEnded(offer *events.CallOffer) bool {
