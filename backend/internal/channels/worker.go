@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,7 +14,9 @@ import (
 	"github.com/google/uuid"
 	_ "github.com/lib/pq"
 	"go.mau.fi/whatsmeow"
+	"go.mau.fi/whatsmeow/appstate"
 	"go.mau.fi/whatsmeow/proto/waE2E"
+	"go.mau.fi/whatsmeow/proto/waSyncAction"
 	"go.mau.fi/whatsmeow/store"
 	"go.mau.fi/whatsmeow/store/sqlstore"
 	"go.mau.fi/whatsmeow/types"
@@ -39,18 +42,143 @@ type Worker interface {
 	AutoStartSessions(ctx context.Context)
 }
 
+const defaultCallRejectMessage = "As chamadas de voz e vídeo estão desabilitadas para este WhatsApp. Por favor, envie uma mensagem de texto."
+
+func callRejectionEnabled(value string) bool {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "enabled", "true", "1":
+		return true
+	default:
+		return false
+	}
+}
+
+func callOfferRejectTarget(offer *events.CallOffer) (types.JID, bool) {
+	if offer == nil || offer.CallCreator.IsEmpty() || strings.TrimSpace(offer.CallID) == "" {
+		return types.JID{}, false
+	}
+	caller := offer.CallCreator
+	if caller.Server == types.HiddenUserServer && offer.CallCreatorAlt.Server == types.DefaultUserServer {
+		caller = offer.CallCreatorAlt
+	}
+	return caller, true
+}
+
+func callOfferAlreadyEnded(offer *events.CallOffer) bool {
+	if offer == nil || offer.Data == nil {
+		return false
+	}
+	attrs := offer.Data.AttrGetter()
+	ended := attrs.OptionalString("is_call_ended")
+	return ended == "1" || strings.EqualFold(ended, "true") || attrs.OptionalString("terminate_reason") != ""
+}
+
+func appStateCallLogRecord(evt *events.AppState) *waSyncAction.CallLogRecord {
+	if evt == nil || len(evt.Index) == 0 || evt.Index[0] != appstate.IndexCallLog || evt.SyncActionValue == nil {
+		return nil
+	}
+	action := evt.SyncActionValue.GetCallLogAction()
+	if action == nil {
+		return nil
+	}
+	return action.GetCallLogRecord()
+}
+
+func missedCallReplyTarget(record *waSyncAction.CallLogRecord) (types.JID, string, bool) {
+	if record == nil || !record.GetIsIncoming() || record.GetCallResult() != waSyncAction.CallLogRecord_MISSED {
+		return types.JID{}, "", false
+	}
+	callID := strings.TrimSpace(record.GetCallID())
+	callerText := strings.TrimSpace(record.GetCallCreatorJID())
+	if callID == "" || callerText == "" {
+		return types.JID{}, "", false
+	}
+	caller, err := types.ParseJID(callerText)
+	if err != nil || caller.IsEmpty() {
+		return types.JID{}, "", false
+	}
+	return caller, callID, true
+}
+
+func callLogRecordIsRecent(record *waSyncAction.CallLogRecord, sessionStartedAt time.Time) bool {
+	if record == nil || sessionStartedAt.IsZero() || record.GetStartTime() <= 0 {
+		return false
+	}
+	callStartedAt := time.Unix(record.GetStartTime(), 0)
+	return !callStartedAt.Before(sessionStartedAt.Add(-time.Second))
+}
+
+func claimMissedCallReply(seen *sync.Map, channelID uint, callID string) bool {
+	if seen == nil || channelID == 0 || strings.TrimSpace(callID) == "" {
+		return false
+	}
+	key := fmt.Sprintf("%d:%s", channelID, callID)
+	_, loaded := seen.LoadOrStore(key, struct{}{})
+	return !loaded
+}
+
+func rejectCallAndNotify(
+	ctx context.Context,
+	caller types.JID,
+	callID string,
+	message string,
+	reject func(context.Context, types.JID, string) error,
+	send func(context.Context, types.JID, string) error,
+) error {
+	if err := reject(ctx, caller, callID); err != nil {
+		return err
+	}
+	return send(ctx, caller, message)
+}
+
+func updateWhatsAppClientVersionIfNewer(current, latest store.WAVersionContainer, set func(store.WAVersionContainer)) bool {
+	if latest.IsZero() || !current.LessThan(latest) {
+		return false
+	}
+	set(latest)
+	return true
+}
+
+// syncWhatsAppClientVersion runs once during worker construction, before any
+// device/client can connect. It deliberately avoids a periodic updater because
+// changing the package-global version while a login is in progress can race.
+func syncWhatsAppClientVersion() {
+	client := &http.Client{Timeout: 10 * time.Second}
+	latest, err := whatsmeow.GetLatestVersion(context.Background(), client)
+	if err != nil {
+		log.Printf("[WhatsmeowWorker] Não foi possível consultar a versão web atual; mantendo a versão embutida: %v", err)
+		return
+	}
+	if latest == nil || latest.IsZero() {
+		log.Printf("[WhatsmeowWorker] Consulta de versão web retornou uma versão vazia; mantendo a versão embutida")
+		return
+	}
+
+	current := store.GetWAVersion()
+	if updateWhatsAppClientVersionIfNewer(current, *latest, store.SetWAVersion) {
+		log.Printf("[WhatsmeowWorker] Versão do cliente WhatsApp atualizada antes das sessões: %s -> %s", current, *latest)
+	} else {
+		log.Printf("[WhatsmeowWorker] Versão do cliente WhatsApp já está atual: %s", current)
+	}
+}
+
 type WhatsmeowWorker struct {
-	repo           Repository
-	clients        map[uint]*whatsmeow.Client
-	clientsMutex   sync.RWMutex
-	channelLocks   sync.Map // Mutex granular por channelID para evitar contenção global em chamadas I/O
-	ticketLocks    sync.Map // Mutex granular por tenantID:contactID para evitar condição de corrida de tickets
-	storeContainer *sqlstore.Container
-	wsHub          *WsHub
-	db             *gorm.DB
+	repo              Repository
+	clients           map[uint]*whatsmeow.Client
+	clientsMutex      sync.RWMutex
+	channelLocks      sync.Map // Mutex granular por channelID para evitar contenção global em chamadas I/O
+	ticketLocks       sync.Map // Mutex granular por tenantID:contactID para evitar condição de corrida de tickets
+	missedCallReplies sync.Map
+	sessionStartedAt  sync.Map
+	storeContainer    *sqlstore.Container
+	wsHub             *WsHub
+	db                *gorm.DB
 }
 
 func NewWhatsmeowWorker(repo Repository, dbURI string, wsHub *WsHub, db *gorm.DB) (Worker, error) {
+	// Actualiza antes de AutoStartSessions ou qualquer tentativa de conexão.
+	syncWhatsAppClientVersion()
+
 	// A engine Whatsmeow usa SQLStore puro (compatível com driver Postgres nativo ou SQLite)
 	dbLog := waLog.Stdout("Database", "DEBUG", true)
 
@@ -82,6 +210,7 @@ func (w *WhatsmeowWorker) StartSession(ctx context.Context, channelID uint, tena
 
 	if exists && client != nil {
 		if !client.IsConnected() {
+			w.sessionStartedAt.Store(channelID, time.Now())
 			_ = client.Connect()
 		}
 		return nil
@@ -116,10 +245,12 @@ func (w *WhatsmeowWorker) StartSession(ctx context.Context, channelID uint, tena
 
 	clientLog := waLog.Stdout(fmt.Sprintf("Client-%d", channelID), "INFO", true)
 	newClient := whatsmeow.NewClient(deviceStore, clientLog)
+	newClient.EmitAppStateEventsOnFullSync = true
 
 	newClient.AddEventHandler(func(evt interface{}) {
-		w.eventHandler(channel, evt)
+		w.eventHandler(channel, newClient, evt)
 	})
+	w.sessionStartedAt.Store(channelID, time.Now())
 
 	if newClient.Store.ID == nil {
 		// Device não pareado, solicitando QR Code
@@ -222,13 +353,85 @@ func (w *WhatsmeowWorker) StopSession(channelID uint) error {
 	return nil
 }
 
-func (w *WhatsmeowWorker) eventHandler(channel *Whatsapp, evt interface{}) {
+func dispatchCallOffer(evt interface{}, handler func(*events.CallOffer)) bool {
+	var offer *events.CallOffer
+	switch call := evt.(type) {
+	case *events.CallOffer:
+		offer = call
+	case *events.CallOfferNotice:
+		offer = &events.CallOffer{BasicCallMeta: call.BasicCallMeta, Data: call.Data}
+	case *events.UnknownCallEvent:
+		offer = callOfferFromUnknownEvent(call)
+	default:
+		return false
+	}
+	if offer == nil {
+		return false
+	}
+	handler(offer)
+	return true
+}
+
+func callOfferFromUnknownEvent(evt *events.UnknownCallEvent) *events.CallOffer {
+	if evt == nil || evt.Node == nil || evt.Node.Tag != "call" {
+		return nil
+	}
+	children := evt.Node.GetChildren()
+	rootAttrs := evt.Node.AttrGetter()
+	for i := range children {
+		child := &children[i]
+		if child.Tag != "offer" && child.Tag != "offer_notice" {
+			continue
+		}
+		childAttrs := child.AttrGetter()
+		meta := types.BasicCallMeta{
+			From:        rootAttrs.JID("from"),
+			Timestamp:   rootAttrs.UnixTime("t"),
+			CallCreator: childAttrs.JID("call-creator"),
+			CallID:      childAttrs.String("call-id"),
+			GroupJID:    childAttrs.OptionalJIDOrEmpty("group-jid"),
+		}
+		if meta.CallCreator.Server == types.HiddenUserServer {
+			meta.CallCreatorAlt = childAttrs.OptionalJIDOrEmpty("caller_pn")
+		} else {
+			meta.CallCreatorAlt = childAttrs.OptionalJIDOrEmpty("caller_lid")
+		}
+		return &events.CallOffer{
+			BasicCallMeta: meta,
+			CallRemoteMeta: types.CallRemoteMeta{
+				RemotePlatform: rootAttrs.String("platform"),
+				RemoteVersion:  rootAttrs.String("version"),
+			},
+			Data: child,
+		}
+	}
+	return nil
+}
+
+func (w *WhatsmeowWorker) eventHandler(channel *Whatsapp, eventClient *whatsmeow.Client, evt interface{}) {
+	if dispatchCallOffer(evt, func(offer *events.CallOffer) {
+		w.handleIncomingCall(channel, eventClient, offer)
+	}) {
+		return
+	}
+
 	switch v := evt.(type) {
 	case *events.Message:
 		w.handleIncomingMessage(channel, v)
+	case *events.AppState:
+		go w.handleMissedCallAppState(channel, eventClient, v)
+	case *events.UnknownCallEvent:
+		if v.Node != nil && v.Node.Tag == "call" {
+			var childTags []string
+			for _, child := range v.Node.GetChildren() {
+				childTags = append(childTags, child.Tag)
+			}
+			log.Printf("[CALL-EVENT-TRACE] Canal %d recebeu nó call não reconhecido; child_tags=%v.", channel.ID, childTags)
+		}
 
 	case *events.PairSuccess:
 		log.Printf("[Canal %d] QR Code pareado com sucesso!", channel.ID)
+		w.sessionStartedAt.Store(channel.ID, time.Now())
 		channel.Status = "PAIRING"
 		_ = w.repo.Update(context.Background(), channel)
 		w.wsHub.Broadcast(fmt.Sprintf("%d:whatsappSession", channel.TenantID), map[string]interface{}{
@@ -378,6 +581,144 @@ func (w *WhatsmeowWorker) eventHandler(channel *Whatsapp, evt interface{}) {
 			}
 		}
 	}
+}
+
+func (w *WhatsmeowWorker) handleIncomingCall(channel *Whatsapp, client *whatsmeow.Client, offer *events.CallOffer) {
+	if channel == nil || client == nil || offer == nil || w.db == nil {
+		return
+	}
+
+	log.Printf("[Canal %d] Evento de chamada recebido.", channel.ID)
+	if callOfferAlreadyEnded(offer) {
+		log.Printf("[Canal %d] Oferta de chamada já encerrada; ignorada.", channel.ID)
+		return
+	}
+	caller, validOffer := callOfferRejectTarget(offer)
+	if !validOffer {
+		log.Printf("[Canal %d] Oferta de chamada sem CallCreator ou CallID válido; ignorada.", channel.ID)
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	var rows []struct {
+		Key   string
+		Value string
+	}
+	err := w.db.WithContext(ctx).
+		Table("Settings").
+		Select("key", "value").
+		Where("tenant_id = ? AND key IN ?", channel.TenantID, []string{"rejectCalls", "callRejectMessage"}).
+		Find(&rows).Error
+	if err != nil {
+		log.Printf("[Canal %d] Falha ao carregar configuração de recusa de chamadas: %v", channel.ID, err)
+		return
+	}
+
+	var enabled bool
+	message := ""
+	for _, row := range rows {
+		switch row.Key {
+		case "rejectCalls":
+			enabled = callRejectionEnabled(row.Value)
+		case "callRejectMessage":
+			message = strings.TrimSpace(row.Value)
+		}
+	}
+	if !enabled {
+		return
+	}
+	if message == "" {
+		message = defaultCallRejectMessage
+	}
+
+	err = rejectCallAndNotify(
+		ctx,
+		caller,
+		offer.CallID,
+		message,
+		client.RejectCall,
+		func(ctx context.Context, to types.JID, text string) error {
+			_, sendErr := client.SendMessage(ctx, to, &waE2E.Message{Conversation: proto.String(text)})
+			return sendErr
+		},
+	)
+	if err != nil {
+		log.Printf("[Canal %d] Falha ao recusar chamada ou enviar mensagem automática: %v", channel.ID, err)
+		return
+	}
+	log.Printf("[Canal %d] Chamada recusada e mensagem automática enviada.", channel.ID)
+}
+
+func (w *WhatsmeowWorker) handleMissedCallAppState(channel *Whatsapp, client *whatsmeow.Client, evt *events.AppState) {
+	if channel == nil || client == nil || w == nil || w.db == nil {
+		return
+	}
+	if evt == nil || len(evt.Index) == 0 || evt.Index[0] != appstate.IndexCallLog {
+		return
+	}
+	record := appStateCallLogRecord(evt)
+	if record == nil {
+		log.Printf("[CALLLOG-TRACE] Canal %d recebeu call_log sem registro de chamada.", channel.ID)
+		return
+	}
+	log.Printf("[CALLLOG-TRACE] Canal %d recebeu call_log: result=%s incoming=%t.", channel.ID, record.GetCallResult().String(), record.GetIsIncoming())
+	caller, callID, ok := missedCallReplyTarget(record)
+	if !ok {
+		log.Printf("[CALLLOG-TRACE] Canal %d: registro não atende critérios de chamada recebida perdida.", channel.ID)
+		return
+	}
+	startedAtValue, exists := w.sessionStartedAt.Load(channel.ID)
+	startedAt, validType := startedAtValue.(time.Time)
+	if !exists || !validType || !callLogRecordIsRecent(record, startedAt) {
+		log.Printf("[CALLLOG-TRACE] Canal %d: chamada perdida antiga/sem horário da sessão; ignorada.", channel.ID)
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	var rows []struct {
+		Key   string
+		Value string
+	}
+	err := w.db.WithContext(ctx).
+		Table("Settings").
+		Select("key", "value").
+		Where("tenant_id = ? AND key IN ?", channel.TenantID, []string{"rejectCalls", "callRejectMessage"}).
+		Find(&rows).Error
+	if err != nil {
+		log.Printf("[Canal %d] Falha ao carregar configuração para resposta à chamada perdida: %v", channel.ID, err)
+		return
+	}
+
+	var enabled bool
+	message := ""
+	for _, row := range rows {
+		switch row.Key {
+		case "rejectCalls":
+			enabled = callRejectionEnabled(row.Value)
+		case "callRejectMessage":
+			message = strings.TrimSpace(row.Value)
+		}
+	}
+	if !enabled {
+		return
+	}
+	if message == "" {
+		message = defaultCallRejectMessage
+	}
+	if !claimMissedCallReply(&w.missedCallReplies, channel.ID, callID) {
+		return
+	}
+
+	_, err = client.SendMessage(ctx, caller, &waE2E.Message{Conversation: proto.String(message)})
+	if err != nil {
+		w.missedCallReplies.Delete(fmt.Sprintf("%d:%s", channel.ID, callID))
+		log.Printf("[Canal %d] Falha ao enviar mensagem após chamada perdida: %v", channel.ID, err)
+		return
+	}
+	log.Printf("[Canal %d] Mensagem automática enviada após chamada perdida registrada; a ligação já havia terminado.", channel.ID)
 }
 
 // extractMessageBody extrai texto amigável ou identificação de mídia da mensagem
@@ -1322,5 +1663,3 @@ func (w *WhatsmeowWorker) SendPoll(ctx context.Context, channelID uint, toJID st
 	}
 	return resp.ID, nil
 }
-
-
